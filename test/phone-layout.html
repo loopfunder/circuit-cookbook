@@ -29,6 +29,25 @@
         throw Error('Horizontal overflow at ' + width + ' px');
       }
     }
+
+    const bench = frame.contentWindow;
+    const featured = page.querySelector('#open-bench').hash;
+    const other = [...page.querySelectorAll('.card')].find(card => card.hash !== featured);
+    const selected = () => page.querySelector('.card[aria-current]')?.hash;
+    const changeHash = async (navigate) => {
+      const changed = new Promise(resolve => bench.addEventListener('hashchange', resolve, {once:true}));
+      navigate();
+      await changed;
+    };
+    await changeHash(() => { bench.location.hash = ''; });
+    await changeHash(() => other.click());
+    if (selected() !== other.hash) throw Error('The recipe link did not select its card');
+    await changeHash(() => bench.history.back());
+    if (selected() !== featured) throw Error('Back to the unlinked page did not restore the featured recipe');
+    await changeHash(() => other.click());
+    await changeHash(() => page.querySelector('nav a[href="#catalogue"]').click());
+    if (selected() !== other.hash) throw Error('Returning to the index changed the selected recipe');
+
     status.textContent = 'PASS';
   } catch (error) {
     status.textContent = 'FAIL — ' + error.message;

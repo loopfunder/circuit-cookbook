@@ -125,5 +125,13 @@ export function responseFor(circuit) {
       svg.append(line(x(omega), y(Number(ppm)), x(omega), 207, 'chart-guide'), dot(x(omega), y(Number(ppm)), 4.2, 'chart-point'));
     }
   }
-  return svg;
+  const cursor = dot(0, 0, 5, 'probe-point');
+  svg.append(cursor);
+  const probe = (index) => {
+    const [omega, ppm] = response[index];
+    cursor.setAttribute('cx', x(omega));
+    cursor.setAttribute('cy', y(ppm));
+  };
+  probe(0);
+  return { svg, probe };
 }

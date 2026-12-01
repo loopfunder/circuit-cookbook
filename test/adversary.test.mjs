@@ -8,6 +8,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   truncateSync,
   writeFileSync,
@@ -33,6 +34,7 @@ const recipe = (parts, output = 2) => ({
   parts: [V, ...parts],
 });
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
+const seedIds = ['e001', 'e002', 'e003'];
 const run = (data, spec, extra) =>
   checkCircuit(JSON.stringify(data), { expectedId: data.id, spec, ...extra });
 
@@ -201,9 +203,18 @@ test('960 generated circuits agree with a symbolic spanning-forest reference', (
 });
 
 function temp(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'cookbook-audit-'));
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'cookbook-audit-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
+}
+
+function seedBase(t) {
+  const dir = temp(t);
+  for (const id of seedIds) {
+    const name = `${id}.json`;
+    cpSync(join('circuits', name), join(dir, name));
+  }
+  return loadExistingKeys(dir);
 }
 
 const cli = (entry, ...args) =>
@@ -281,8 +292,8 @@ test('the local wrapper rejects an executable slot before circuit analysis', {
   const dir = temp(t);
   for (const path of ['tools/desk-check', 'desk']) cpSync(path, join(dir, path), { recursive: true });
   mkdirSync(join(dir, 'circuits'));
-  const file = join(dir, 'circuits/e001.json');
-  writeFileSync(file, readFileSync('circuits/e001.json'));
+  const file = join(dir, 'circuits/e004.json');
+  writeFileSync(file, 'not circuit JSON');
   chmodSync(file, 0o755);
   const r = spawnSync(process.execPath, [join(dir, 'tools/desk-check/local.mjs'), file], {
     encoding: 'utf8',
@@ -448,9 +459,9 @@ test('contract endpoint validation is distinct from electrical failure', () => {
   }
 });
 
-test('all three seeds remain duplicates when their representation changes', () => {
-  const existing = loadExistingKeys('circuits');
-  for (const id of ['e001', 'e002', 'e003']) {
+test('all three seeds remain duplicates when their representation changes', (t) => {
+  const existing = seedBase(t);
+  for (const id of seedIds) {
     const seed = json('circuits/' + id + '.json'), spec = loadSpec('desk/items', id);
     const rename = (n) => id === 'e003' && n >= 2 ? 5 - n : n;
     const data = {
@@ -480,7 +491,7 @@ test('the fetch checks the event revision and its base before using the change l
   }
 });
 
-test('a low-pass item verifies its two points even for a response that rises again', () => {
+test('a low-pass item verifies its two points even for a response that rises again', (t) => {
   const data = {
     ...recipe([edge('R', 1, 2, 1000), edge('C', 2, 3, 39), edge('L', 3, 0, 10000), edge('R', 3, 0, 47000)]),
     id: 'e014',
@@ -488,12 +499,12 @@ test('a low-pass item verifies its two points even for a response that rises aga
   const spec = loadSpec('desk/items', data.id);
   const expected = oracle(data, spec.target);
   assert.deepEqual(expected, [{ omega: 2000, ppm: '996962' }, { omega: 50000, ppm: '13857' }]);
-  assert.deepEqual(run(data, spec, { existing: loadExistingKeys('circuits') }).stats?.measurements, expected);
+  assert.deepEqual(run(data, spec, { existing: seedBase(t) }).stats?.measurements, expected);
   const upper = oracle(data, { ...spec.target, kind: 'high-pass', pass_omega: 1000000000 });
   assert.equal(upper[0].ppm, '979166');
 });
 
-test('scaled components can give the same transfer as a seed under the documented copy rule', () => {
+test('scaled components can give the same transfer as a seed under the documented copy rule', (t) => {
   const seed = json('circuits/e002.json');
   const data = {
     ...seed,
@@ -506,7 +517,7 @@ test('scaled components can give the same transfer as a seed under the documente
   const before = forestTransfer(seed.parts, seed.output);
   const after = forestTransfer(data.parts, data.output);
   assert.deepEqual(product(before.hot, after.total), product(after.hot, before.total));
-  assert.equal(run(data, spec, { existing: loadExistingKeys('circuits') }).ok, true);
+  assert.equal(run(data, spec, { existing: seedBase(t) }).ok, true);
 });
 
 test('arithmetic budgets admit their final operation and reject the next one', () => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -90,10 +90,22 @@ test('a direct checker input cannot redirect through a symlink', (t) => {
   assert.match(run(check, file).stdout, /regular file/);
 });
 
-test('the contribution CLI and checked-in site snapshot are usable without a repository history', () => {
-  const local = run(resolve('tools/desk-check/local.mjs'), 'circuits/e003.json');
+test('the contribution CLI and checked-in site snapshot are usable without a repository history', (t) => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'circuit-preview-'));
+  t.after(() => rmSync(dir, { force: true, recursive: true }));
+  for (const path of ['tools/desk-check', 'tools/registry', 'desk']) {
+    cpSync(path, join(dir, path), { recursive: true });
+  }
+  mkdirSync(join(dir, 'circuits'));
+  mkdirSync(join(dir, 'src'));
+  for (const id of ['e001', 'e002', 'e003']) {
+    writeFileSync(join(dir, `circuits/${id}.json`), read(id));
+  }
+  cpSync('src/seed-index.json', join(dir, 'src/seed-index.json'));
+
+  const local = run(join(dir, 'tools/desk-check/local.mjs'), join(dir, 'circuits/e003.json'));
   assert.equal(local.status, 0, local.stdout + local.stderr);
   assert.match(local.stdout, /^ACCEPTED: e003 /m);
-  const snapshot = run(resolve('tools/registry/build-circuits-index.mjs'), '--seed-preview', '--check');
+  const snapshot = run(join(dir, 'tools/registry/build-circuits-index.mjs'), '--seed-preview', '--check');
   assert.equal(snapshot.status, 0, snapshot.stdout + snapshot.stderr);
 });

@@ -1,0 +1,31 @@
+{
+  "id": "e005",
+  "title": "Guarded probe reference",
+  "purpose": "Take the low reference from a tapped resistor string. The extra upper tap gives a second level for checking the span of a high impedance probe.",
+  "output": 2,
+  "parts": [
+    {
+      "type": "V",
+      "a": 1,
+      "b": 0
+    },
+    {
+      "type": "R",
+      "a": 1,
+      "b": 3,
+      "value": 8200
+    },
+    {
+      "type": "R",
+      "a": 3,
+      "b": 2,
+      "value": 1800
+    },
+    {
+      "type": "R",
+      "a": 2,
+      "b": 0,
+      "value": 1200
+    }
+  ]
+}

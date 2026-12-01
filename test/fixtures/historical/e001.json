@@ -1,0 +1,11 @@
+{
+  "id": "e001",
+  "title": "Half-scale reference",
+  "purpose": "Set a high-impedance input to half the source voltage with two equal resistors.",
+  "output": 2,
+  "parts": [
+    { "type": "V", "a": 1, "b": 0 },
+    { "type": "R", "a": 1, "b": 2, "value": 10000 },
+    { "type": "R", "a": 2, "b": 0, "value": 10000 }
+  ]
+}

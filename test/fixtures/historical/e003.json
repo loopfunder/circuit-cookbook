@@ -1,0 +1,13 @@
+{
+  "id": "e003",
+  "title": "Damped coil low-pass",
+  "purpose": "Smooth fast changes with a series inductor and shunt capacitor, using a resistive load for damping.",
+  "output": 3,
+  "parts": [
+    { "type": "V", "a": 1, "b": 0 },
+    { "type": "R", "a": 1, "b": 2, "value": 100 },
+    { "type": "L", "a": 2, "b": 3, "value": 10000 },
+    { "type": "R", "a": 3, "b": 0, "value": 1000 },
+    { "type": "C", "a": 3, "b": 0, "value": 1000 }
+  ]
+}

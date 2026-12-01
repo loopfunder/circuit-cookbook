@@ -1,9 +1,9 @@
 {
   "item_id": "e032",
-  "title": "Steeper low-pass",
-  "brief": "Add one original circuit at circuits/e032.json with low-pass gain at least 920000 ppm at 319 rad/s and at most 60000 ppm at 8511 rad/s. Gain is measured in parts per million of the input amplitude. Use at most 8 parts including a single fixed source and only the values in this item's spec.allowed arrays.\n\nTry two series resistors, with a capacitor to ground at each intermediate or output node. The second section loads the first, so solve them together.\n\nRead docs/FORMAT.md and run node tools/desk-check/local.mjs circuits/e032.json. Your PR title is exactly e032.",
-  "acceptance": "One new file at circuits/e032.json within 4096 bytes. The deterministic check must prove low-pass gain at least 920000 ppm at 319 rad/s and at most 60000 ppm at 8511 rad/s, the part limits, valid and useful connections, and a distinct circuit.",
-  "points": 30,
+  "title": "Servo feedback conditioning",
+  "brief": "Build the showcase recipe at circuits/e032.json. Pass a low-frequency feedback signal with little loss at the lower probe. The cookbook can use this response to illustrate how several passive stages share the required attenuation. Test at 319 and 8511 rad/s for pass and stop respectively.\n\nPass ≥920000 ppm at 319 rad/s. Stop ≤60000 ppm at 8511 rad/s. Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs. Connect at least one internal junction to three different neighboring nodes. Use at most 8 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use the values listed in spec.allowed.\n\nRead docs/QUALITY.md and docs/FORMAT.md. Run node tools/desk-check/local.mjs circuits/e032.json and title the pull request e032.",
+  "acceptance": "One showcase recipe at circuits/e032.json, within 4096 bytes. Pass ≥920000 ppm at 319 rad/s. Stop ≤60000 ppm at 8511 rad/s. Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs. Connect at least one internal junction to three different neighboring nodes. Use at most 8 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use only allowed values and give every node a resistive reference.",
+  "points": 6,
   "slot_path": "circuits/e032.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -57,6 +57,30 @@
       "pass_min_ppm": 920000,
       "stop_omega": 8511,
       "stop_max_ppm": 60000
+    },
+    "quality": {
+      "branches": 6,
+      "nodes": 3,
+      "values": 5,
+      "junctions": 1,
+      "distance": 12
     }
+  },
+  "detail": {
+    "summary": "Pass a low-frequency feedback signal with little loss at the lower probe. The cookbook can use this response to illustrate how several passive stages share the required attenuation. Test at 319 and 8511 rad/s for pass and stop respectively.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "Design a branching network and iterate the interacting stages until both gain limits hold."
+    },
+    "preview": "thumbs/slot-e032.svg",
+    "needs": [
+      "Pass ≥920000 ppm at 319 rad/s. Stop ≤60000 ppm at 8511 rad/s.",
+      "Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs.",
+      "Connect at least one internal junction to three different neighboring nodes.",
+      "Use at most 8 parts including the 1 V source. Every passive must affect the output.",
+      "Keep a wiring distance of at least 12 out of 100 from each accepted circuit."
+    ]
   }
 }

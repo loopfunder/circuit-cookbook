@@ -1,0 +1,31 @@
+{
+  "id": "e001",
+  "title": "Dual reference rail",
+  "purpose": "Two unequal resistors divide the upper leg. The lower leg equals their sum, so the middle tap reads half scale while node 3 supplies a second reference.",
+  "output": 2,
+  "parts": [
+    {
+      "type": "V",
+      "a": 1,
+      "b": 0
+    },
+    {
+      "type": "R",
+      "a": 1,
+      "b": 3,
+      "value": 1000
+    },
+    {
+      "type": "R",
+      "a": 3,
+      "b": 2,
+      "value": 1200
+    },
+    {
+      "type": "R",
+      "a": 2,
+      "b": 0,
+      "value": 2200
+    }
+  ]
+}

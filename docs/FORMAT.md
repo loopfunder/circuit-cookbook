@@ -7,7 +7,7 @@ file describes an ideal passive network driven by a fixed 1 V source.
 
 ## Complete example
 
-This is a valid recipe for the first warm-up, `circuits/e004.json`.
+This historical example shows the complete file format for E004. Its two resistors meet the original electrical target. Current starter slots need a more developed network. See the [quality guide and passing studies](QUALITY.md).
 
 ```json
 {
@@ -32,7 +32,7 @@ Use at most 4,096 bytes, with no byte order mark or raw NUL. The file must be
 one JSON object with exactly the fields below. Duplicate keys, including
 escaped spellings of the same key, and the keys `__proto__`, `constructor`
 and `prototype` are rejected. At most three containers may be nested.
-Write numbers as unsigned decimal integer tokens, with no leading zero
+Write numbers as unsigned decimal integers, with no leading zero
 except for `0`, no fraction or exponent, and within the safe integer range.
 
 | Field | Meaning and limits |
@@ -44,7 +44,7 @@ except for `0`, no fraction or exponent, and within the safe integer range.
 | `parts` | 3 to 8 entries including the source, subject to the item's lower cap if any. Order is arbitrary. |
 
 Start plain text with an ASCII letter or digit. After that use ASCII letters,
-digits, spaces, or the punctuation `.,'()&+%!?;-`. No trailing spaces, line
+digits, spaces, or the punctuation `.,'()&+%?;-`. No trailing spaces, line
 breaks, links or domain-shaped text such as `example.com`. Use words for
 units and explanations in prose.
 
@@ -110,6 +110,8 @@ an identically zero product. There are at most five internal nodes and thus
 at most 21 probes. The arithmetic permits at most 120,000 rational reductions, 1,000,000 greatest-common-divisor steps and 4,096 bits per intermediate numerator or denominator.
 A budget failure reports `too large to verify` and rejects the circuit.
 
+Read the [quality guide](QUALITY.md) alongside the item’s `spec.quality` for branch, node, part-value, junction and distance limits.
+
 ### Copies
 
 The check compares against every circuit already in the base checkout. A
@@ -124,7 +126,7 @@ curves.
 ## Check and contribute
 
 ```sh
-node tools/desk-check/local.mjs circuits/e004.json
+node tools/desk-check/local.mjs circuits/e005.json
 ```
 
 Use Node 22 or newer. The last line starts with `ACCEPTED:` for a pass,
@@ -133,6 +135,10 @@ reason on the `REJECTED:` line. The local check uses the items and merged
 circuits in your checkout, so refresh it from the base branch before
 submitting. Open a pull request with only your new file and the slot id as
 its title. See [CONTRIBUTING.md](../CONTRIBUTING.md) for the Lease line.
+
+**Your name beside a circuit schematic**
+
+Circuit Cookbook shows your public handle beside the accepted circuit’s wiring diagram and simulated response. The credit stays with that circuit and appears on your contributor page.
 
 ## Designing a useful recipe
 

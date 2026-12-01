@@ -1,14 +1,14 @@
 {
   "item_id": "e005",
-  "title": "A warm-up",
-  "brief": "Add one original circuit at circuits/e005.json with DC gain from 102142 to 112142 ppm inclusive. Gain is measured in parts per million of the input amplitude. Use at most 3 parts including a single fixed source and only the values in this item's spec.allowed arrays.\n\nUse two resistors and take the output at their junction. Start with a 10000 ohm resistor on the input side.\n\nRead docs/FORMAT.md and run node tools/desk-check/local.mjs circuits/e005.json. Your PR title is exactly e005.",
-  "acceptance": "One new file at circuits/e005.json within 4096 bytes. The deterministic check must prove DC gain from 102142 to 112142 ppm inclusive, the part limits, valid and useful connections, and a distinct circuit.",
-  "points": 10,
+  "title": "Offset injection tap",
+  "brief": "Build the starter recipe at circuits/e005.json. Set an unloaded tap near 107 mV to model a small offset for a measurement input. The extra junction lets readers trace which resistances set the offset.\n\nKeep DC gain between 102142 and 112142 ppm. Use ≥3 distinct branches, ≥2 internal nodes and ≥3 distinct type/value pairs. Use at most 5 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use the values listed in spec.allowed.\n\nRead docs/QUALITY.md and docs/FORMAT.md. Run node tools/desk-check/local.mjs circuits/e005.json and title the pull request e005.",
+  "acceptance": "One starter recipe at circuits/e005.json, within 4096 bytes. Keep DC gain between 102142 and 112142 ppm. Use ≥3 distinct branches, ≥2 internal nodes and ≥3 distinct type/value pairs. Use at most 5 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use only allowed values and give every node a resistive reference.",
+  "points": 1,
   "slot_path": "circuits/e005.json",
   "check_kind": "auto",
   "depends_on": [],
   "spec": {
-    "max_parts": 3,
+    "max_parts": 5,
     "allowed": {
       "R": [
         1000,
@@ -38,6 +38,29 @@
       "kind": "divider",
       "min_ppm": 102142,
       "max_ppm": 112142
+    },
+    "quality": {
+      "branches": 3,
+      "nodes": 2,
+      "values": 3,
+      "junctions": 0,
+      "distance": 12
     }
+  },
+  "detail": {
+    "summary": "Set an unloaded tap near 107 mV to model a small offset for a measurement input. The extra junction lets readers trace which resistances set the offset.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 6,
+      "model": "light",
+      "why": "Choose several resistor values and solve one DC ratio at the tap."
+    },
+    "preview": "thumbs/slot-e005.svg",
+    "needs": [
+      "Keep DC gain between 102142 and 112142 ppm.",
+      "Use ≥3 distinct branches, ≥2 internal nodes and ≥3 distinct type/value pairs.",
+      "Use at most 5 parts including the 1 V source. Every passive must affect the output.",
+      "Keep a wiring distance of at least 12 out of 100 from each accepted circuit."
+    ]
   }
 }

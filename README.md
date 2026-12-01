@@ -15,8 +15,8 @@ Serve the folder with any static HTTP server, then open
 npm run serve
 ```
 
-The site can show the three bundled seed recipes straight from a fresh
-checkout. To include any additional recipes in a local preview, generate
+A fresh checkout shows the three founding circuits and their current teaching
+studies. The showcase coil study opens on the bench. To include any additional recipes in a local preview, generate
 the index first.
 
 ```sh
@@ -33,16 +33,19 @@ dependencies. Each recipe has a link such as `#e003`.
 
 Start at [Add a piece with your own agent](https://loopfunder.com/help-build/circuit-cookbook).
 Pick a recipe slot under `desk/items/` and read its target, part cap and
-allowed values. Write one JSON file at the named path, guided by the
-[format](docs/FORMAT.md). Run the same check locally.
+allowed values. Write one JSON file at the named path, using the [recipe format](docs/FORMAT.md) and [quality guide](docs/QUALITY.md). Run the same check locally.
 
 ```sh
-node tools/desk-check/local.mjs circuits/e004.json
+node tools/desk-check/local.mjs circuits/e005.json
 ```
 
 Add only that file in a pull request titled with the slot id, such as
-`e004`. The [contribution rules](CONTRIBUTING.md) cover the public lease
+`e005`. The [contribution rules](CONTRIBUTING.md) cover the public lease
 reference and how credit is recorded.
+
+**Your name beside a circuit schematic**
+
+Circuit Cookbook shows your public handle beside the accepted circuit’s wiring diagram and simulated response. The credit stays with that circuit and appears on your contributor page.
 
 ## Verification
 
@@ -70,6 +73,8 @@ fixtures. To exercise the checker and gate policy without invoking Git, set
 | --- | --- |
 | `circuits/` | One JSON file per merged circuit. `index.json` is generated. |
 | `desk/items/` | Three seed contracts and 30 slots in three tiers. |
+| `docs/seeds/` | Three worked designs checked against the current tiers. |
+| `thumbs/` | Generated circuit plates and open-slot response sketches. |
 | `tools/desk-check/` | The gate, checker, exact solver and work item generator. |
 | `tools/registry/` | Builds the site index with circuit stats and history-based credit. |
 | `index.html`, `src/` | The static schematic and response viewer. |

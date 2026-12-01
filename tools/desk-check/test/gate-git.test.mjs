@@ -36,7 +36,7 @@ const GOOD_CIRCUIT = {
 };
 const E002_ITEM = {
   item_id: 'e002', slot_path: 'circuits/e002.json',
-  spec: { max_parts: 5, allowed: { R: [100, 1000], C: [], L: [] },
+  spec: { quality: { branches:3,nodes:2,values:1,junctions:0,distance:12 }, max_parts: 5, allowed: { R: [100, 1000], C: [], L: [] },
     target: { kind: 'divider', min_ppm: 330000, max_ppm: 340000 } },
 };
 
@@ -88,6 +88,8 @@ function runRest({ root, scratch }, gateStatus, { existing, specs } = {}) {
   const baseSpecs = join(root, 'base-specs');
   mkdirSync(baseCircuits, { recursive: true });
   mkdirSync(baseSpecs, { recursive: true });
+  writeFileSync(join(root,'legacy.json'), '{}');
+  writeFileSync(join(baseSpecs,'e001.json'), JSON.stringify({...E002_ITEM,item_id:'e001',slot_path:'circuits/e001.json'}));
   for (const [name, text] of Object.entries(existing ?? { 'e001.json': JSON.stringify(BASE_CIRCUIT) })) {
     writeFileSync(join(baseCircuits, name), text);
   }

@@ -1,0 +1,25 @@
+{
+  "id": "e005",
+  "title": "Bench example e005",
+  "purpose": "Demonstrate the frequency or voltage requirement for this slot.",
+  "output": 2,
+  "parts": [
+    {
+      "type": "V",
+      "a": 1,
+      "b": 0
+    },
+    {
+      "type": "R",
+      "a": 1,
+      "b": 2,
+      "value": 10000
+    },
+    {
+      "type": "R",
+      "a": 2,
+      "b": 0,
+      "value": 1200
+    }
+  ]
+}

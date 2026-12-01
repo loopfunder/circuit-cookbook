@@ -1,0 +1,37 @@
+{
+  "id": "e002",
+  "title": "Two return paths for a pulse",
+  "purpose": "Two coupling capacitors pass a pulse through successive resistive returns. Each return sets a different discharge time after the pulse ends.",
+  "output": 2,
+  "parts": [
+    {
+      "type": "V",
+      "a": 1,
+      "b": 0
+    },
+    {
+      "type": "C",
+      "a": 1,
+      "b": 3,
+      "value": 2200
+    },
+    {
+      "type": "R",
+      "a": 3,
+      "b": 0,
+      "value": 2200
+    },
+    {
+      "type": "C",
+      "a": 3,
+      "b": 2,
+      "value": 100
+    },
+    {
+      "type": "R",
+      "a": 2,
+      "b": 0,
+      "value": 22000
+    }
+  ]
+}

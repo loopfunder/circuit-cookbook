@@ -1,0 +1,49 @@
+{
+  "id": "e025",
+  "title": "Three reservoir readout",
+  "purpose": "The first reservoir absorbs the fast edge. Two further loaded sections isolate the last sensing node, giving a steep ripple cut while preserving a slowly changing reading.",
+  "output": 4,
+  "parts": [
+    {
+      "type": "V",
+      "a": 1,
+      "b": 0
+    },
+    {
+      "type": "R",
+      "a": 1,
+      "b": 2,
+      "value": 1000
+    },
+    {
+      "type": "C",
+      "a": 2,
+      "b": 0,
+      "value": 33
+    },
+    {
+      "type": "R",
+      "a": 2,
+      "b": 3,
+      "value": 220
+    },
+    {
+      "type": "C",
+      "a": 3,
+      "b": 0,
+      "value": 68
+    },
+    {
+      "type": "R",
+      "a": 3,
+      "b": 4,
+      "value": 22000
+    },
+    {
+      "type": "C",
+      "a": 4,
+      "b": 0,
+      "value": 10
+    }
+  ]
+}

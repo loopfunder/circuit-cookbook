@@ -1,9 +1,9 @@
 {
   "item_id": "e029",
-  "title": "Steeper low-pass",
-  "brief": "Add one original circuit at circuits/e029.json with low-pass gain at least 920000 ppm at 555 rad/s and at most 60000 ppm at 14815 rad/s. Gain is measured in parts per million of the input amplitude. Use at most 8 parts including a single fixed source and only the values in this item's spec.allowed arrays.\n\nTry two series resistors, with a capacitor to ground at each intermediate or output node. The second section loads the first, so solve them together.\n\nRead docs/FORMAT.md and run node tools/desk-check/local.mjs circuits/e029.json. Your PR title is exactly e029.",
-  "acceptance": "One new file at circuits/e029.json within 4096 bytes. The deterministic check must prove low-pass gain at least 920000 ppm at 555 rad/s and at most 60000 ppm at 14815 rad/s, the part limits, valid and useful connections, and a distinct circuit.",
-  "points": 30,
+  "title": "Supply monitor conditioning",
+  "brief": "Build the showcase recipe at circuits/e029.json. Preserve the slow variation of an ideal supply monitor and cut its faster ripple. The midpoint of the steep-filter series provides a comparison with the simpler control-voltage filter. Test at 555 and 14815 rad/s for pass and stop respectively.\n\nPass ≥920000 ppm at 555 rad/s. Stop ≤60000 ppm at 14815 rad/s. Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs. Connect at least one internal junction to three different neighboring nodes. Use at most 8 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use the values listed in spec.allowed.\n\nRead docs/QUALITY.md and docs/FORMAT.md. Run node tools/desk-check/local.mjs circuits/e029.json and title the pull request e029.",
+  "acceptance": "One showcase recipe at circuits/e029.json, within 4096 bytes. Pass ≥920000 ppm at 555 rad/s. Stop ≤60000 ppm at 14815 rad/s. Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs. Connect at least one internal junction to three different neighboring nodes. Use at most 8 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use only allowed values and give every node a resistive reference.",
+  "points": 6,
   "slot_path": "circuits/e029.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -57,6 +57,30 @@
       "pass_min_ppm": 920000,
       "stop_omega": 14815,
       "stop_max_ppm": 60000
+    },
+    "quality": {
+      "branches": 6,
+      "nodes": 3,
+      "values": 5,
+      "junctions": 1,
+      "distance": 12
     }
+  },
+  "detail": {
+    "summary": "Preserve the slow variation of an ideal supply monitor and cut its faster ripple. The midpoint of the steep-filter series provides a comparison with the simpler control-voltage filter. Test at 555 and 14815 rad/s for pass and stop respectively.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "Design a branching network and iterate the interacting stages until both gain limits hold."
+    },
+    "preview": "thumbs/slot-e029.svg",
+    "needs": [
+      "Pass ≥920000 ppm at 555 rad/s. Stop ≤60000 ppm at 14815 rad/s.",
+      "Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs.",
+      "Connect at least one internal junction to three different neighboring nodes.",
+      "Use at most 8 parts including the 1 V source. Every passive must affect the output.",
+      "Keep a wiring distance of at least 12 out of 100 from each accepted circuit."
+    ]
   }
 }

@@ -27,7 +27,7 @@
   <a class="skip" href="#catalogue">Skip to circuit recipes</a>
   <header class="masthead shell">
     <a class="brand" href="./"><img src="./src/mark.svg" alt="" width="32" height="32"> Loopfunder <span>/ Help build</span></a>
-    <nav aria-label="Site"><a href="#catalogue">Recipe index</a><button id="theme" type="button" aria-label="Toggle dark theme" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button></nav>
+    <nav aria-label="Site"><a href="#catalogue">Recipe index</a><a href="#commissions">Open slots</a><button id="theme" type="button" aria-label="Toggle dark theme" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button></nav>
   </header>
   <main class="shell">
     <section class="intro" aria-labelledby="page-title">
@@ -51,10 +51,20 @@
         <figure class="schematic"><figcaption><strong>Schematic</strong><span>1 V input</span></figcaption><div id="schematic"></div><p class="figure-note">Dots mark connections. Lines that cross without a dot do not connect.</p></figure>
         <figure class="response"><figcaption><strong>Magnitude response</strong><span>V out / V in</span></figcaption><div id="response"></div><div class="probe"><label for="probe">Probe the curve</label><output id="probe-value" for="probe"></output><input id="probe" type="range" min="0" step="1"></div><p class="figure-note" id="curve-note"></p></figure>
       </div>
-      <div class="readouts"><section><h3>Parts and connections</h3><p id="recipe-counts"></p><table><thead><tr><th scope="col">Part</th><th scope="col">Value</th><th scope="col">Nodes</th></tr></thead><tbody id="part-rows"></tbody></table></section><section><h3>Verification</h3><p>Gain in parts per million (ppm)</p><table><thead><tr><th scope="col">Test</th><th scope="col">Measured</th><th scope="col">Required</th></tr></thead><tbody id="check-rows"></tbody></table></section></div>
+      <p id="bench-note" class="bench-note"></p><div class="readouts"><section><h3>Parts and connections</h3><p id="recipe-counts"></p><table><thead><tr><th scope="col">Part</th><th scope="col">Value</th><th scope="col">Nodes</th></tr></thead><tbody id="part-rows"></tbody></table></section><section><h3>Verification</h3><p>Gain in parts per million (ppm)</p><table><thead><tr><th scope="col">Test</th><th scope="col">Measured</th><th scope="col">Required</th></tr></thead><tbody id="check-rows"></tbody></table></section></div>
     </article>
+    <section id="studies" class="workshop" aria-labelledby="studies-title" hidden>
+      <div class="section-heading"><h2 id="studies-title">Worked examples</h2></div>
+      <p class="section-intro">Explore a checked design for each tier.</p>
+      <ul id="study-cards" class="cards"></ul>
+    </section>
+    <section id="commissions" class="workshop" aria-labelledby="slots-title">
+      <div class="section-heading"><h2 id="slots-title">Open recipe slots</h2><span id="slot-count" class="kicker"></span></div>
+      <label class="tier-picker" id="tier-picker" hidden>Tier <select id="slot-tier"><option value="all">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select></label>
+      <p id="slot-state" role="status"></p><ul id="slot-cards" class="cards"></ul>
+    </section>
     <noscript><p>Enable JavaScript to inspect the recipes, or <a href="./src/seed-index.json">read the bundled circuit data</a>.</p><style>.loading,#load-status,#theme{display:none}</style></noscript>
-    <aside class="join"><div><p class="kicker">Open for contributions</p><h2>Leave a recipe in the drawer.</h2><p>A program checks each circuit against its target. Nobody approves it by hand.</p></div><a class="contribute" href="https://loopfunder.com/help-build/circuit-cookbook">Add a piece with your own agent <span aria-hidden="true">↗</span></a></aside>
+    <aside class="join"><div><p class="kicker">Open for contributions</p><h2>Your name beside a circuit schematic</h2><p>Circuit Cookbook shows your public handle beside the accepted circuit’s wiring diagram and simulated response. The credit stays with that circuit and appears on your contributor page.</p></div><a class="contribute" href="https://loopfunder.com/help-build/circuit-cookbook">Add this piece with your own agent <span aria-hidden="true">↗</span></a></aside>
   </main>
   <footer class="shell footer"><strong>Circuit Cookbook</strong><div><a href="./LICENSE-CIRCUITS">Circuits · CC BY 4.0</a><a href="./LICENSE">Code · Apache 2.0</a><a href="https://github.com/loopfunder/circuit-cookbook">Source ↗</a></div></footer>
 </body>

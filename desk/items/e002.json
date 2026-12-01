@@ -1,14 +1,14 @@
 {
   "item_id": "e002",
-  "title": "AC coupling",
-  "brief": "Add one original circuit at circuits/e002.json with high-pass gain at least 975000 ppm at 5000 rad/s and at most 100000 ppm at 100 rad/s. Gain is measured in parts per million of the input amplitude. Use at most 5 parts including a single fixed source and only the values in this item's spec.allowed arrays.\n\nPut the capacitor between input and output, and the resistor from output to ground.\n\nRead docs/FORMAT.md and run node tools/desk-check/local.mjs circuits/e002.json. Your PR title is exactly e002.",
-  "acceptance": "One new file at circuits/e002.json within 4096 bytes. The deterministic check must prove high-pass gain at least 975000 ppm at 5000 rad/s and at most 100000 ppm at 100 rad/s, the part limits, valid and useful connections, and a distinct circuit.",
-  "points": 20,
+  "title": "Coupling a changing signal",
+  "brief": "Build the standard recipe at circuits/e002.json. Carry a changing input into a resistively referenced output. Let readers compare the retained swing at the top probe with the slow offset that leaks through. Test at 5000 and 100 rad/s for pass and stop respectively.\n\nPass ≥975000 ppm at 5000 rad/s. Stop ≤100000 ppm at 100 rad/s. Use ≥4 distinct branches, ≥2 internal nodes and ≥4 distinct type/value pairs. Use at most 6 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use the values listed in spec.allowed.\n\nRead docs/QUALITY.md and docs/FORMAT.md. Run node tools/desk-check/local.mjs circuits/e002.json and title the pull request e002.",
+  "acceptance": "One standard recipe at circuits/e002.json, within 4096 bytes. Pass ≥975000 ppm at 5000 rad/s. Stop ≤100000 ppm at 100 rad/s. Use ≥4 distinct branches, ≥2 internal nodes and ≥4 distinct type/value pairs. Use at most 6 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use only allowed values and give every node a resistive reference.",
+  "points": 3,
   "slot_path": "circuits/e002.json",
   "check_kind": "auto",
   "depends_on": [],
   "spec": {
-    "max_parts": 5,
+    "max_parts": 6,
     "allowed": {
       "R": [
         100,
@@ -57,6 +57,29 @@
       "pass_min_ppm": 975000,
       "stop_omega": 100,
       "stop_max_ppm": 100000
+    },
+    "quality": {
+      "branches": 4,
+      "nodes": 2,
+      "values": 4,
+      "junctions": 0,
+      "distance": 12
     }
+  },
+  "detail": {
+    "summary": "Carry a changing input into a resistively referenced output. Let readers compare the retained swing at the top probe with the slow offset that leaks through. Test at 5000 and 100 rad/s for pass and stop respectively.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 15,
+      "model": "standard",
+      "why": "Tune a loaded network at two frequencies and check that each branch changes the output."
+    },
+    "preview": "thumbs/e002.svg",
+    "needs": [
+      "Pass ≥975000 ppm at 5000 rad/s. Stop ≤100000 ppm at 100 rad/s.",
+      "Use ≥4 distinct branches, ≥2 internal nodes and ≥4 distinct type/value pairs.",
+      "Use at most 6 parts including the 1 V source. Every passive must affect the output.",
+      "Keep a wiring distance of at least 12 out of 100 from each accepted circuit."
+    ]
   }
 }

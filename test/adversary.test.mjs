@@ -212,7 +212,7 @@ function seedBase(t) {
   const dir = temp(t);
   for (const id of seedIds) {
     const name = `${id}.json`;
-    cpSync(join('circuits', name), join(dir, name));
+    cpSync(join('test/fixtures/historical', name), join(dir, name));
   }
   return loadExistingKeys(dir);
 }
@@ -227,7 +227,7 @@ test('base contract integers must survive parsing exactly', (t) => {
   const dir = temp(t);
   const file = 'e004.json';
   const source = readFileSync('desk/items/' + file, 'utf8');
-  writeFileSync(join(dir, file), source.replace('"max_parts": 3', '"max_parts": 3.00000000000000001'));
+  writeFileSync(join(dir, file), source.replace(/"max_parts": \d+/, '"max_parts": 5.00000000000000001'));
   assert.throws(() => loadSpec(dir, 'e004'), /integer/);
 });
 
@@ -462,7 +462,7 @@ test('contract endpoint validation is distinct from electrical failure', () => {
 test('all three seeds remain duplicates when their representation changes', (t) => {
   const existing = seedBase(t);
   for (const id of seedIds) {
-    const seed = json('circuits/' + id + '.json'), spec = loadSpec('desk/items', id);
+    const seed = json('test/fixtures/historical/' + id + '.json'), spec = json('desk/legacy.json')[id].spec;
     const rename = (n) => id === 'e003' && n >= 2 ? 5 - n : n;
     const data = {
       ...seed,
@@ -504,8 +504,8 @@ test('a low-pass item verifies its two points even for a response that rises aga
   assert.equal(upper[0].ppm, '979166');
 });
 
-test('scaled components can give the same transfer as a seed under the documented copy rule', (t) => {
-  const seed = json('circuits/e002.json');
+test('impedance-scaled seed has the same transfer and falls below the current floor', (t) => {
+  const seed = json('test/fixtures/historical/e002.json');
   const data = {
     ...seed,
     id: 'e021',
@@ -517,7 +517,7 @@ test('scaled components can give the same transfer as a seed under the documente
   const before = forestTransfer(seed.parts, seed.output);
   const after = forestTransfer(data.parts, data.output);
   assert.deepEqual(product(before.hot, after.total), product(after.hot, before.total));
-  assert.equal(run(data, spec, { existing: seedBase(t) }).ok, true);
+  assert.match(run(data, spec, { existing: seedBase(t) }).errors[0], /distinct typed branches/);
 });
 
 test('arithmetic budgets admit their final operation and reject the next one', () => {

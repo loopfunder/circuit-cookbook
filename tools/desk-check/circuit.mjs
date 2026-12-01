@@ -8,6 +8,8 @@ import { parseStrictJson } from './lib/strict-json.mjs';
 import { decodeUtf8, finish, readBounded, summary } from './lib/common.mjs';
 import { compareGain, exactArithmetic, gainPpm, isZero, solveNetwork } from './lib/network.mjs';
 
+import { circuitDistance, circuitMeasures } from './lib/quality.mjs';
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const stage = 'circuit';
 export const LIMITS = Object.freeze({ maxBytes: 4096, maxParts: 8, maxNode: 6, maxOmega: 1000000000 });
@@ -30,7 +32,16 @@ const one = 1000000;
 const fail = (message) => { throw new Error(message); };
 
 function validateSpec(spec) {
-  if (!exactKeys(spec, ['max_parts', 'allowed', 'target'])) fail('item spec must contain max_parts, allowed and target');
+  const fields = ['max_parts', 'allowed', 'target'];
+  if (spec && Object.hasOwn(spec, 'quality')) {
+    fields.push('quality');
+    const limits = {branches:[1,7], nodes:[1,5], values:[1,7], junctions:[0,5], distance:[1,100]};
+    if (!exactKeys(spec.quality, Object.keys(limits))
+      || !Object.entries(limits).every(([key,range]) => integer(spec.quality[key],...range))) {
+      fail('item spec needs valid quality minimums for branches, nodes, values, junctions and distance');
+    }
+  }
+  if (!exactKeys(spec, fields)) fail('item spec must contain max_parts, allowed and target');
   if (!integer(spec.max_parts, 3, LIMITS.maxParts)) fail('item spec max_parts must be 3 to 8, including the source');
   if (!exactKeys(spec.allowed, types)) fail('item spec allowed must have R, C and L arrays');
   for (const type of types) {
@@ -72,6 +83,7 @@ export function loadSpec(dir, id) {
     const item = parseStrictJson(readText(readBounded(join(dir, filename), LIMITS.maxBytes)), { maxDepth: 5, integerOnly: true });
     if (item?.item_id !== id || item.slot_path !== `circuits/${filename}`) fail('item id or slot_path does not match');
     validateSpec(item.spec);
+    if (!item.spec.quality) fail('item spec needs quality minimums');
     return item.spec;
   } catch (error) {
     if (error.code === 'ENOENT') fail(`missing base item desk/items/${filename}`);
@@ -200,7 +212,7 @@ export function canonicalKey(data) {
   return key;
 }
 
-export function loadExistingKeys(dir, { skipName } = {}) {
+export function loadExistingKeys(dir, { skipName, specsDir } = {}) {
   if (!lstatSync(dir).isDirectory()) fail('the base circuit directory is missing or invalid');
   const result = [];
   for (const id of IDS) {
@@ -208,9 +220,15 @@ export function loadExistingKeys(dir, { skipName } = {}) {
     if (name === skipName) continue;
     try {
       const text = readText(readBounded(join(dir, name), LIMITS.maxBytes));
-      result.push({ name, key: canonicalKey(parseCircuitData(text, id)) });
+      const key = canonicalKey(parseCircuitData(text, id));
+      let distance = 0;
+      if (specsDir) {
+        const peer = publicationSpec(loadSpec(specsDir, id), text, id, dirname(specsDir));
+        distance = peer.quality?.distance ?? 0;
+      }
+      result.push({ name, key, distance });
     } catch (error) {
-      if (error.code === 'ENOENT') continue;
+      if (error.code === 'ENOENT' && error.path === join(dir, name)) continue;
       fail(`could not verify base circuit circuits/${name}: ${error.message}`);
     }
   }
@@ -245,6 +263,19 @@ export function checkCircuit(text, { expectedId, spec, existing = [], arithmetic
     const key = canonicalKey(data);
     const copy = existing.find((entry) => entry.key === key);
     if (copy) fail(`this is the same circuit as circuits/${copy.name} after node relabelling; design an original circuit`);
+    if (spec.quality) {
+      const labels = {branches:'distinct typed branches',nodes:'internal nodes',values:'different component values',junctions:'internal three-neighbor junctions'};
+      stats.quality = circuitMeasures(data);
+      for (const [name,value] of Object.entries(stats.quality)) {
+        const need = spec.quality[name];
+        if (value < need) fail(`${value} ${labels[name]}, this slot needs at least ${need} (add ${need-value})`);
+      }
+      for (const peer of existing) {
+        const distance = circuitDistance(key, peer.key);
+        const minimum = Math.max(spec.quality.distance, peer.distance ?? 0);
+        if (distance < minimum) fail(`distance ${distance.toFixed(2)} from circuits/${peer.name}, this slot needs at least ${minimum} out of 100; change the wiring or several component proportions`);
+      }
+    }
     return { ok: true, data, stats, errors: [] };
   } catch (error) {
     return { ok: false, data: null, stats: null, errors: [error.message] };
@@ -257,11 +288,19 @@ export function statsSummary(id, stats) {
   return `${id} (${stats.parts} parts, ${stats.nodes} nodes, ${gains.join(', ')})`;
 }
 
-export function checkFile({ text, itemId, existingDir, specsDir, skipName }) {
+// Historical limits apply only to an exact file being rebuilt for publication.
+export function publicationSpec(spec, text, id, deskDir) {
+  const records = parseStrictJson(readText(readBounded(join(deskDir,'legacy.json'), 65536)));
+  const record = records[id];
+  return record && createHash('sha256').update(text).digest('hex') === record.sha256 ? record.spec : spec;
+}
+
+export function checkFile({ text, itemId, existingDir, specsDir, skipName, publishing = false }) {
   const verdict = { stage, item_id: itemId };
   try {
-    const spec = loadSpec(specsDir, itemId);
-    const existing = loadExistingKeys(existingDir, { skipName });
+    let spec = loadSpec(specsDir, itemId);
+    if (publishing) spec = publicationSpec(spec,text,itemId,dirname(specsDir));
+    const existing = loadExistingKeys(existingDir, { skipName, specsDir });
     const result = checkCircuit(text, { expectedId: itemId, spec, existing });
     return {
       ...verdict, accepted: result.ok, reason: result.errors[0], stats: result.stats,

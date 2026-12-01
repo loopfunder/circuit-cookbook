@@ -23,16 +23,26 @@ function row(...values) {
 }
 
 const authorLabel = (author) => author === 'unknown' ? 'Author unknown' : `By ${author.startsWith('~') ? author : `@${author}`}`;
+const keyFor = circuit => circuit.key ?? circuit.id;
+const edition = circuit => circuit.admission === 'study' ? `${circuit.tier} study`
+  : circuit.admission === 'archive' ? 'Founding collection' : circuit.admission;
+const maker = circuit => circuit.admission === 'study' ? 'Worked example by the cookbook editors' : authorLabel(circuit.author);
 const gainLabel = (ppm) => `${number.format(BigInt(ppm))} ppm`;
 const frequencyLabel = (omega) => `${number.format(omega)} rad/s`;
 
 function showRecipe(circuit) {
   const { id, title, purpose, author, parts, output, target, stats } = circuit;
-  byId('recipe-kind').textContent = `${id.toUpperCase()} / ${labels[target.kind]}`;
+  byId('recipe-kind').textContent = `${id.toUpperCase()} / ${labels[target.kind]} · ${edition(circuit)}`;
   byId('recipe-title').textContent = title;
   byId('recipe-purpose').textContent = purpose;
-  byId('recipe-author').textContent = authorLabel(author);
+  byId('recipe-author').textContent = maker(circuit);
   byId('recipe-counts').textContent = `${stats.parts} parts · ${stats.nodes} nodes · Output at node ${output}`;
+  const neighbours = parts.filter(part => part.a === output || part.b === output);
+  const branches = neighbours.map(part => `${valueLabel(part)} to node ${part.a === output ? part.b : part.a}`);
+  const signal = target.kind === 'divider'
+    ? `With a one-volt input, the unloaded tap sits at ${decimal.format(Number(stats.measurements[0].ppm) / 1000)} mV.`
+    : `For a one-volt sinusoid, the output measures ${decimal.format(Number(stats.measurements[0].ppm) / 1000)} mV at the pass point and ${decimal.format(Number(stats.measurements[1].ppm) / 1000)} mV at the stop point.`;
+  byId('bench-note').textContent = `Trace node ${output} through its ${neighbours.length} connections (${branches.join(', ')}). ${signal}`;
   byId('schematic').replaceChildren(schematicFor(circuit));
   const chart = responseFor(circuit);
   byId('response').replaceChildren(chart.svg);
@@ -50,7 +60,7 @@ function showRecipe(circuit) {
   byId('copy-status').textContent = '';
   byId('manual-link').hidden = true;
   byId('copy-link').onclick = async () => {
-    const url = new URL(`#${id}`, location.href).href;
+    const url = new URL(`#${keyFor(circuit)}`, location.href).href;
     try {
       await navigator.clipboard.writeText(url);
       byId('copy-status').textContent = 'Link copied';
@@ -84,38 +94,84 @@ async function loadCookbook() {
   if (!response.ok) throw new Error('The cookbook index could not be loaded.');
   const index = await response.json();
   if (index.version !== 1 || !Array.isArray(index.circuits)) throw new Error('The cookbook index format is invalid.');
-  return index.circuits;
+  return index;
+}
+
+function thumbnail(url) {
+  const img = node('img', undefined, 'thumbnail');
+  img.src = url;
+  img.alt = '';
+  img.width = 200;
+  img.height = 134;
+  img.loading = 'lazy';
+  return img;
+}
+
+function showSlots(slots, seedPreview) {
+  const picker = byId('slot-tier');
+  const draw = () => {
+    const selected = slots.filter(slot => picker.value === 'all' || slot.detail.tier === picker.value);
+    byId('slot-count').textContent = `${selected.length} open`;
+    byId('slot-state').textContent = seedPreview
+      ? 'These briefs come from the bundled snapshot. Check the contribution desk for current availability.'
+      : selected.length ? '' : 'All slots in this selection are filled.';
+    const cards = selected.map(({id,title,detail}) => {
+      const li = node('li',undefined,'slot');
+      const header = node('div',undefined,'slot-header');
+      const heading = node('div');
+      heading.append(node('span',id.toUpperCase() + ' · ' + detail.tier,'kicker'),node('h3',title));
+      header.append(thumbnail(detail.preview),heading);
+      const requirements = node('details');
+      const list = node('ul');
+      for (const need of detail.needs) list.append(node('li',need));
+      requirements.append(node('summary','Requirements and effort'), list, node('p',detail.effort.why));
+      const link = node('a','Add this piece with your own agent','slot-link');
+      link.href = document.querySelector('.contribute').href;
+      li.append(header,node('p',detail.summary),node('strong',`${detail.effort.minutes} min · ${detail.effort.model} model`,'slot-effort'),requirements,link);
+      return li;
+    });
+    byId('slot-cards').replaceChildren(...cards);
+  };
+  byId('tier-picker').hidden = false;
+  picker.addEventListener('change', draw);
+  draw();
 }
 
 async function main() {
   const status = byId('load-status');
   try {
-    const circuits = await loadCookbook();
+    const {circuits, slots, studies, seedPreview} = await loadCookbook();
+    showSlots(slots ?? [], seedPreview ?? true);
+    const collection = [...circuits, ...(studies ?? [])];
+    byId('studies').hidden = !studies?.length;
     status.textContent = `${circuits.length} ${circuits.length === 1 ? 'circuit' : 'circuits'}`;
-    if (!circuits.length) {
+    if (!collection.length) {
       status.textContent = 'No recipes yet';
       showState('An empty drawer', 'The first circuit that passes the check will appear here, with its wiring and measurements.', 'Add the first recipe', document.querySelector('.contribute').href);
       return;
     }
     const cards = new Map();
-    const data = new Map(circuits.map((circuit) => [circuit.id, circuit]));
-    const featured = circuits.find(circuit => circuit.target.kind === 'low-pass') ?? circuits[0];
+    const data = new Map(collection.map(circuit => [keyFor(circuit), circuit]));
+    const featured = studies?.find(circuit => circuit.tier === 'showcase') ?? circuits.find(circuit => circuit.target.kind === 'low-pass') ?? collection[0];
     const open = byId('open-bench');
-    open.href = `#${featured.id}`;
+    open.href = `#${keyFor(featured)}`;
     open.hidden = false;
     byId('featured-id').append(sparklineFor(featured.response), node('span', `${featured.id.toUpperCase()} / ${featured.title}`));
     let active;
     let focusNext = false;
     const select = () => {
       const hash = location.hash.slice(1);
-      const next = data.get(hash === 'catalogue' ? active : hash) ?? featured;
-      if (active !== next.id) {
+      const next = data.get(['catalogue', 'commissions', 'studies'].includes(hash) ? active : hash) ?? featured;
+      if (active !== keyFor(next)) {
         cards.get(active)?.removeAttribute('aria-current');
-        cards.get(next.id).setAttribute('aria-current', 'true');
+        cards.get(keyFor(next)).setAttribute('aria-current', 'true');
         showRecipe(next);
-        active = next.id;
+        active = keyFor(next);
       }
-      if (focusNext) byId('recipe-title').focus();
+      if (focusNext) {
+        byId('recipe-title').focus();
+        byId('recipe').scrollIntoView();
+      }
       focusNext = false;
     };
     const activate = (event) => {
@@ -124,11 +180,11 @@ async function main() {
       if (location.hash === event.currentTarget.hash) select();
     };
     open.addEventListener('click', activate);
-    for (const circuit of circuits) {
+    for (const circuit of collection) {
       const item = node('li');
       const card = node('a', undefined, 'card');
       const title = node('strong', circuit.title);
-      const type = node('span', labels[circuit.target.kind], 'card-kind');
+      const type = node('span', circuit.admission === 'study' ? edition(circuit) : labels[circuit.target.kind], 'card-kind');
       const stats = `${circuit.stats.parts} parts · ${circuit.stats.nodes} nodes`;
       const tab = node('span', circuit.id.toUpperCase(), 'card-id');
       const top = node('span', undefined, 'card-top');
@@ -140,12 +196,12 @@ async function main() {
       const caption = node('span', undefined, 'mini-readout');
       caption.append(node('small', measured.omega ? `At ${frequencyLabel(measured.omega)}` : 'DC gain'), node('b', gain));
       trace.append(caption);
-      card.href = `#${circuit.id}`;
-      card.append(top, title, trace, node('span', stats, 'card-stats'), node('span', authorLabel(circuit.author), 'card-author'));
+      card.href = `#${keyFor(circuit)}`;
+      card.append(top, thumbnail(circuit.preview ?? `thumbs/${circuit.id}.svg`), title, trace, node('span', stats, 'card-stats'), node('span', maker(circuit), 'card-author'));
       card.addEventListener('click', activate);
-      cards.set(circuit.id, card);
+      cards.set(keyFor(circuit), card);
       item.append(card);
-      byId('cards').append(item);
+      byId(circuit.admission === 'study' ? 'study-cards' : 'cards').append(item);
     }
     select();
     if (data.has(location.hash.slice(1))) byId('recipe').scrollIntoView();

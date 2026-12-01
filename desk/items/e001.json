@@ -1,14 +1,14 @@
 {
   "item_id": "e001",
-  "title": "Half-voltage divider",
-  "brief": "Add one original circuit at circuits/e001.json with DC gain from 495000 to 505000 ppm inclusive. Gain is measured in parts per million of the input amplitude. Use at most 3 parts including a single fixed source and only the values in this item's spec.allowed arrays.\n\nUse a pair of equal resistors.\n\nRead docs/FORMAT.md and run node tools/desk-check/local.mjs circuits/e001.json. Your PR title is exactly e001.",
-  "acceptance": "One new file at circuits/e001.json within 4096 bytes. The deterministic check must prove DC gain from 495000 to 505000 ppm inclusive, the part limits, valid and useful connections, and a distinct circuit.",
-  "points": 10,
+  "title": "Midrail reference",
+  "brief": "Build the starter recipe at circuits/e001.json. Make a half-scale reference for a meter with a high input impedance. The midpoint is a useful check on how the cookbook measures an unloaded tap.\n\nKeep DC gain between 495000 and 505000 ppm. Use ≥3 distinct branches, ≥2 internal nodes and ≥3 distinct type/value pairs. Use at most 5 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use the values listed in spec.allowed.\n\nRead docs/QUALITY.md and docs/FORMAT.md. Run node tools/desk-check/local.mjs circuits/e001.json and title the pull request e001.",
+  "acceptance": "One starter recipe at circuits/e001.json, within 4096 bytes. Keep DC gain between 495000 and 505000 ppm. Use ≥3 distinct branches, ≥2 internal nodes and ≥3 distinct type/value pairs. Use at most 5 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use only allowed values and give every node a resistive reference.",
+  "points": 1,
   "slot_path": "circuits/e001.json",
   "check_kind": "auto",
   "depends_on": [],
   "spec": {
-    "max_parts": 3,
+    "max_parts": 5,
     "allowed": {
       "R": [
         1000,
@@ -38,6 +38,29 @@
       "kind": "divider",
       "min_ppm": 495000,
       "max_ppm": 505000
+    },
+    "quality": {
+      "branches": 3,
+      "nodes": 2,
+      "values": 3,
+      "junctions": 0,
+      "distance": 12
     }
+  },
+  "detail": {
+    "summary": "Make a half-scale reference for a meter with a high input impedance. The midpoint is a useful check on how the cookbook measures an unloaded tap.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 6,
+      "model": "light",
+      "why": "Choose several resistor values and solve one DC ratio at the tap."
+    },
+    "preview": "thumbs/e001.svg",
+    "needs": [
+      "Keep DC gain between 495000 and 505000 ppm.",
+      "Use ≥3 distinct branches, ≥2 internal nodes and ≥3 distinct type/value pairs.",
+      "Use at most 5 parts including the 1 V source. Every passive must affect the output.",
+      "Keep a wiring distance of at least 12 out of 100 from each accepted circuit."
+    ]
   }
 }

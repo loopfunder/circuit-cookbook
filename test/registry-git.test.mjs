@@ -33,7 +33,7 @@ const BOB = '22+bob@users.noreply.github.com';
 const DESK = '363262555+loopfunder-desk[bot]@users.noreply.github.com';
 
 test('the circuit index credits contributions and includes exact stats, component data and chart samples', () => {
-  const seed = (id) => readFileSync(`circuits/${id}.json`, 'utf8');
+  const seed = (id) => readFileSync(`test/fixtures/historical/${id}.json`, 'utf8');
   const { index, skipped } = buildCircuitsIndex([
     { file: 'e002.json', text: seed('e002'), email: BOB, name: 'Bob', message: 'e002 (#2)' },
     { file: 'e001.json', text: seed('e001'), email: ALICE, name: 'Alice', message: 'e001 (#1)' },

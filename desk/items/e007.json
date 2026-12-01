@@ -1,14 +1,14 @@
 {
   "item_id": "e007",
-  "title": "A warm-up",
-  "brief": "Add one original circuit at circuits/e007.json with DC gain from 147542 to 157542 ppm inclusive. Gain is measured in parts per million of the input amplitude. Use at most 3 parts including a single fixed source and only the values in this item's spec.allowed arrays.\n\nUse two resistors and take the output at their junction. Start with a 10000 ohm resistor on the input side.\n\nRead docs/FORMAT.md and run node tools/desk-check/local.mjs circuits/e007.json. Your PR title is exactly e007.",
-  "acceptance": "One new file at circuits/e007.json within 4096 bytes. The deterministic check must prove DC gain from 147542 to 157542 ppm inclusive, the part limits, valid and useful connections, and a distinct circuit.",
-  "points": 10,
+  "title": "Lower threshold reference",
+  "brief": "Build the starter recipe at circuits/e007.json. Build a roughly 153 mV reference for a threshold detector with a high input impedance. Mark the sense node so the quiet side of the resistive network is easy to follow.\n\nKeep DC gain between 147542 and 157542 ppm. Use ≥3 distinct branches, ≥2 internal nodes and ≥3 distinct type/value pairs. Use at most 5 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use the values listed in spec.allowed.\n\nRead docs/QUALITY.md and docs/FORMAT.md. Run node tools/desk-check/local.mjs circuits/e007.json and title the pull request e007.",
+  "acceptance": "One starter recipe at circuits/e007.json, within 4096 bytes. Keep DC gain between 147542 and 157542 ppm. Use ≥3 distinct branches, ≥2 internal nodes and ≥3 distinct type/value pairs. Use at most 5 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use only allowed values and give every node a resistive reference.",
+  "points": 1,
   "slot_path": "circuits/e007.json",
   "check_kind": "auto",
   "depends_on": [],
   "spec": {
-    "max_parts": 3,
+    "max_parts": 5,
     "allowed": {
       "R": [
         1000,
@@ -38,6 +38,29 @@
       "kind": "divider",
       "min_ppm": 147542,
       "max_ppm": 157542
+    },
+    "quality": {
+      "branches": 3,
+      "nodes": 2,
+      "values": 3,
+      "junctions": 0,
+      "distance": 12
     }
+  },
+  "detail": {
+    "summary": "Build a roughly 153 mV reference for a threshold detector with a high input impedance. Mark the sense node so the quiet side of the resistive network is easy to follow.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 6,
+      "model": "light",
+      "why": "Choose several resistor values and solve one DC ratio at the tap."
+    },
+    "preview": "thumbs/slot-e007.svg",
+    "needs": [
+      "Keep DC gain between 147542 and 157542 ppm.",
+      "Use ≥3 distinct branches, ≥2 internal nodes and ≥3 distinct type/value pairs.",
+      "Use at most 5 parts including the 1 V source. Every passive must affect the output.",
+      "Keep a wiring distance of at least 12 out of 100 from each accepted circuit."
+    ]
   }
 }

@@ -1,9 +1,9 @@
 {
   "item_id": "e033",
-  "title": "Steeper low-pass",
-  "brief": "Add one original circuit at circuits/e033.json with low-pass gain at least 920000 ppm at 267 rad/s and at most 60000 ppm at 7143 rad/s. Gain is measured in parts per million of the input amplitude. Use at most 8 parts including a single fixed source and only the values in this item's spec.allowed arrays.\n\nTry two series resistors, with a capacitor to ground at each intermediate or output node. The second section loads the first, so solve them together.\n\nRead docs/FORMAT.md and run node tools/desk-check/local.mjs circuits/e033.json. Your PR title is exactly e033.",
-  "acceptance": "One new file at circuits/e033.json within 4096 bytes. The deterministic check must prove low-pass gain at least 920000 ppm at 267 rad/s and at most 60000 ppm at 7143 rad/s, the part limits, valid and useful connections, and a distinct circuit.",
-  "points": 30,
+  "title": "Long-trend filter",
+  "brief": "Build the showcase recipe at circuits/e033.json. Build the slowest steep-filter study for a trend recorder. Give readers both the pass reading and the residual ripple so they can compare this endpoint with the fast ramp recipe. Test at 267 and 7143 rad/s for pass and stop respectively.\n\nPass ≥920000 ppm at 267 rad/s. Stop ≤60000 ppm at 7143 rad/s. Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs. Connect at least one internal junction to three different neighboring nodes. Use at most 8 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use the values listed in spec.allowed.\n\nRead docs/QUALITY.md and docs/FORMAT.md. Run node tools/desk-check/local.mjs circuits/e033.json and title the pull request e033.",
+  "acceptance": "One showcase recipe at circuits/e033.json, within 4096 bytes. Pass ≥920000 ppm at 267 rad/s. Stop ≤60000 ppm at 7143 rad/s. Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs. Connect at least one internal junction to three different neighboring nodes. Use at most 8 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use only allowed values and give every node a resistive reference.",
+  "points": 6,
   "slot_path": "circuits/e033.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -57,6 +57,30 @@
       "pass_min_ppm": 920000,
       "stop_omega": 7143,
       "stop_max_ppm": 60000
+    },
+    "quality": {
+      "branches": 6,
+      "nodes": 3,
+      "values": 5,
+      "junctions": 1,
+      "distance": 12
     }
+  },
+  "detail": {
+    "summary": "Build the slowest steep-filter study for a trend recorder. Give readers both the pass reading and the residual ripple so they can compare this endpoint with the fast ramp recipe. Test at 267 and 7143 rad/s for pass and stop respectively.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "Design a branching network and iterate the interacting stages until both gain limits hold."
+    },
+    "preview": "thumbs/slot-e033.svg",
+    "needs": [
+      "Pass ≥920000 ppm at 267 rad/s. Stop ≤60000 ppm at 7143 rad/s.",
+      "Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs.",
+      "Connect at least one internal junction to three different neighboring nodes.",
+      "Use at most 8 parts including the 1 V source. Every passive must affect the output.",
+      "Keep a wiring distance of at least 12 out of 100 from each accepted circuit."
+    ]
   }
 }

@@ -1,0 +1,55 @@
+{
+  "id": "e003",
+  "title": "Terminated coil monitor",
+  "purpose": "Follow the input through the damping resistor and coil to a capacitive reservoir. A second resistor isolates the final sensing capacitor and its return load.",
+  "output": 4,
+  "parts": [
+    {
+      "type": "V",
+      "a": 1,
+      "b": 0
+    },
+    {
+      "type": "R",
+      "a": 1,
+      "b": 2,
+      "value": 100
+    },
+    {
+      "type": "L",
+      "a": 2,
+      "b": 3,
+      "value": 100000
+    },
+    {
+      "type": "C",
+      "a": 3,
+      "b": 0,
+      "value": 470
+    },
+    {
+      "type": "R",
+      "a": 3,
+      "b": 4,
+      "value": 1000
+    },
+    {
+      "type": "R",
+      "a": 4,
+      "b": 0,
+      "value": 10000
+    },
+    {
+      "type": "C",
+      "a": 4,
+      "b": 0,
+      "value": 82
+    },
+    {
+      "type": "R",
+      "a": 2,
+      "b": 0,
+      "value": 22000
+    }
+  ]
+}

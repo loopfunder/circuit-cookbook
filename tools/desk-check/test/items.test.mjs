@@ -1,42 +1,47 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { IDS, checkCircuit, loadExistingKeys, loadSpec } from '../circuit.mjs';
+import { IDS, checkCircuit, loadSpec } from '../circuit.mjs';
 import { makeItems } from '../make-items.mjs';
 
-const text = (id, folder) => readFileSync(`${folder}/${id}.json`, 'utf8');
-
-test('33 deterministic item files agree with their generator and contain ten open slots per tier', () => {
+test('all 33 item contracts and previews reproduce from the generator', () => {
   const items = makeItems();
-  assert.deepEqual(readdirSync('desk/items').sort(), IDS.map((id) => `${id}.json`));
-  assert.deepEqual(items.map((item) => item.item_id), IDS);
+  assert.deepEqual(readdirSync('desk/items').sort(), IDS.map(id => id + '.json'));
+  assert.deepEqual(items.map(item => item.item_id), IDS);
+  assert.equal(new Set(items.map(item => item.title)).size, items.length);
+  assert.equal(new Set(items.map(item => item.detail.summary)).size, items.length);
   for (const [i, item] of items.entries()) {
-    const { item_id: id, title, points, brief, acceptance, slot_path } = item;
-    if (i >= 3) assert.equal(points, 10 * Math.ceil((i - 2) / 10));
-    assert.equal(slot_path, `circuits/${id}.json`);
-    assert.ok(title && brief.includes(slot_path) && acceptance.includes(slot_path));
-    assert.deepEqual(JSON.parse(text(id, 'desk/items')), item);
-    assert.deepEqual(loadSpec('desk/items', id), item.spec);
+    const { item_id: id, points, brief, acceptance, slot_path, detail, spec } = item;
+    const tier = i < 3 ? i : Math.floor((i - 3) / 10);
+    assert.equal(slot_path, 'circuits/' + id + '.json');
+    assert.equal(detail.tier, ['starter', 'standard', 'showcase'][tier]);
+    assert.equal(points, [1, 3, 6][tier]);
+    assert.deepEqual(Object.keys(detail).sort(), ['effort', 'needs', 'preview', 'summary', 'tier']);
+    assert.deepEqual(Object.keys(detail.effort).sort(), ['minutes', 'model', 'why']);
+    assert.ok(detail.summary.length >= 20 && detail.summary.length <= 600);
+    assert.ok(Number.isInteger(detail.effort.minutes) && detail.effort.minutes >= 1 && detail.effort.minutes <= 600);
+    assert.ok(['light', 'standard', 'heavy'].includes(detail.effort.model));
+    assert.ok(detail.effort.why.length && detail.effort.why.length <= 200 && !detail.effort.why.includes('\n'));
+    assert.ok(detail.needs.length >= 1 && detail.needs.length <= 8);
+    assert.ok(detail.needs.every(need => need.length && need.length <= 120 && !need.includes('\n')));
+    assert.equal(detail.preview, 'thumbs/' + (i < 3 ? '' : 'slot-') + id + '.svg');
+    for (const prose of [brief, acceptance]) {
+      assert.ok(prose.includes(slot_path) && prose.includes(detail.tier));
+      for (const need of detail.needs) assert.ok(prose.includes(need), need);
+    }
+    assert.deepEqual(JSON.parse(readFileSync('desk/items/' + id + '.json')), item);
+    assert.deepEqual(loadSpec('desk/items', id), spec);
   }
-  for (const points of [10, 20, 30]) assert.equal(items.slice(3).filter((item) => item.points === points).length, 10);
 });
 
-test('the seed circuits pass their item limits and are distinct', () => {
-  const seeds = IDS.slice(0, 3);
-  for (const id of seeds) {
-    const result = checkCircuit(text(id, 'circuits'), {
-      expectedId: id, spec: loadSpec('desk/items', id), existing: loadExistingKeys('circuits', { skipName: `${id}.json` }),
-    });
-    assert.equal(result.ok, true, result.errors.join(' '));
-  }
-});
-
-test('the complete contribution example in the format passes against the actual base', () => {
+test('the format illustration delivers its historical divider gain and falls below the current floor', () => {
   const doc = readFileSync('docs/FORMAT.md', 'utf8');
-  const [, example] = /\`\`\`json\n([\s\S]+?)\n\`\`\`/.exec(doc);
-  const result = checkCircuit(example, {
-    expectedId: 'e004', spec: loadSpec('desk/items', 'e004'), existing: loadExistingKeys('circuits'),
-  });
-  assert.equal(result.ok, true, result.errors.join(' '));
-  assert.equal(result.stats.measurements[0].ppm, '90909');
+  const [, example] = /```json\n([\s\S]+?)\n```/.exec(doc);
+  const spec = loadSpec('desk/items', 'e004');
+  const result = checkCircuit(example, { expectedId: 'e004', spec });
+  assert.equal(result.ok, false);
+  assert.match(result.errors[0], /branch|node|value/);
+  const circuit = JSON.parse(example);
+  const [upper, lower] = circuit.parts.filter(part => part.type === 'R');
+  assert.equal(Math.floor(1e6 * lower.value / (upper.value + lower.value)), 90909);
 });

@@ -9,7 +9,7 @@ import { test } from 'node:test';
 const check = resolve('tools/desk-check/circuit.mjs');
 const final = resolve('tools/desk-check/final.mjs');
 const run = (script, ...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
-const read = (id) => readFileSync(`circuits/${id}.json`);
+const read = (id) => readFileSync(`test/fixtures/historical/${id}.json`);
 const itemSpec = (id) => readFileSync(`desk/items/${id}.json`, 'utf8');
 
 test('checker and final stage consume the gate receipt and fixed base paths', (t) => {
@@ -19,7 +19,9 @@ test('checker and final stage consume the gate receipt and fixed base paths', (t
   const specsDir = join(dir, 'base-specs');
   mkdirSync(existingDir);
   mkdirSync(specsDir);
-  const bytes = read('e002');
+  writeFileSync(join(dir, 'legacy.json'), '{}');
+  writeFileSync(join(specsDir, 'e001.json'), itemSpec('e001'));
+  const bytes = readFileSync('docs/seeds/e002.json');
   const receipt = { kind: 'add', item_id: 'e002', path: 'circuits/e002.json', file: 'submission.json',
     bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
   const gate = join(dir, 'gate.json');
@@ -38,8 +40,12 @@ test('checker and final stage consume the gate receipt and fixed base paths', (t
   assert.equal(finalStatus(), 1);
   assert.match(output('--specs', specsDir).stdout, /requires --existing and --specs/);
   assert.match(output('--existing', existingDir).stdout, /requires --existing and --specs/);
+  const incomplete = JSON.parse(itemSpec('e002'));
+  delete incomplete.spec.quality;
+  writeFileSync(join(specsDir, 'e002.json'), JSON.stringify(incomplete));
+  assert.match(output(...both).stdout, /needs quality minimums/);
   writeFileSync(join(specsDir, 'e002.json'), itemSpec('e002'));
-  assert.match(output(...both).stdout, /^ACCEPTED: e002 \(3 parts, 3 nodes, /);
+  assert.match(output(...both).stdout, /^ACCEPTED: e002 \(5 parts, 4 nodes, /);
   assert.equal(finalStatus(), 0);
   assert.equal(run(final, '--stage', 'gate', '--out', dir).status, 1);
 
@@ -93,7 +99,7 @@ test('a direct checker input cannot redirect through a symlink', (t) => {
 test('the contribution CLI and checked-in site snapshot are usable without a repository history', (t) => {
   const dir = mkdtempSync(join(realpathSync(tmpdir()), 'circuit-preview-'));
   t.after(() => rmSync(dir, { force: true, recursive: true }));
-  for (const path of ['tools/desk-check', 'tools/registry', 'desk']) {
+  for (const path of ['tools/desk-check', 'tools/registry', 'tools/make-thumbs.mjs', 'docs/seeds', 'desk']) {
     cpSync(path, join(dir, path), { recursive: true });
   }
   mkdirSync(join(dir, 'circuits'));
@@ -103,9 +109,11 @@ test('the contribution CLI and checked-in site snapshot are usable without a rep
   }
   cpSync('src/seed-index.json', join(dir, 'src/seed-index.json'));
 
+  writeFileSync(join(dir, 'circuits/e003.json'), readFileSync('docs/seeds/e003.json'));
   const local = run(join(dir, 'tools/desk-check/local.mjs'), join(dir, 'circuits/e003.json'));
   assert.equal(local.status, 0, local.stdout + local.stderr);
   assert.match(local.stdout, /^ACCEPTED: e003 /m);
+  writeFileSync(join(dir, 'circuits/e003.json'), read('e003'));
   const snapshot = run(join(dir, 'tools/registry/build-circuits-index.mjs'), '--seed-preview', '--check');
   assert.equal(snapshot.status, 0, snapshot.stdout + snapshot.stderr);
 });

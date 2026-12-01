@@ -1,5 +1,9 @@
 import { partNames, responseFor, schematicFor, sparklineFor, valueLabel } from './diagrams.js';
 
+import { Drawer, claimUrl, handle, marker, placed, readIndex, relativeTime, watchDrawer } from './world.js';
+import { mountReplay } from './replay.js';
+import { focusPoint, mountPresence } from './presence.js';
+
 const byId = (id) => document.getElementById(id);
 const labels = { divider: 'Voltage divider', 'low-pass': 'Low-pass target', 'high-pass': 'High-pass target' };
 const number = new Intl.NumberFormat('en');
@@ -90,15 +94,6 @@ function showRecipe(circuit) {
   byId('recipe').hidden = false;
 }
 
-async function loadCookbook() {
-  const merged = await fetch('./circuits/index.json');
-  const response = merged.status === 404 ? await fetch('./src/seed-index.json') : merged;
-  if (!response.ok) throw new Error('The cookbook index could not be loaded.');
-  const index = await response.json();
-  if (index.version !== 1 || !Array.isArray(index.circuits)) throw new Error('The cookbook index format is invalid.');
-  return index;
-}
-
 function thumbnail(url) {
   const img = node('img', undefined, 'thumbnail');
   img.src = url;
@@ -109,113 +104,243 @@ function thumbnail(url) {
   return img;
 }
 
-function showSlots(slots, seedPreview) {
-  const picker = byId('slot-tier');
-  const draw = () => {
-    const selected = slots.filter(slot => picker.value === 'all' || slot.detail.tier === picker.value);
-    byId('slot-count').textContent = `${selected.length} open`;
-    byId('slot-state').textContent = seedPreview
-      ? 'These briefs come from the bundled snapshot. Check the contribution desk for current availability.'
-      : selected.length ? '' : 'All slots in this selection are filled.';
-    const cards = selected.map(({id,title,detail}) => {
-      const li = node('li',undefined,'slot');
-      const header = node('div',undefined,'slot-header');
-      const heading = node('div');
-      heading.append(node('span',id.toUpperCase() + ' · ' + detail.tier,'kicker'),node('h3',title));
-      header.append(thumbnail(detail.preview),heading);
-      const requirements = node('details');
-      const list = node('ul');
-      for (const need of detail.needs) list.append(node('li',need));
-      requirements.append(node('summary','Requirements and effort'), list, node('p',detail.effort.why));
-      const link = node('a','Add this piece with your own agent','slot-link');
-      link.href = document.querySelector('.contribute').href;
-      li.append(header,node('p',detail.summary),node('strong',`${detail.effort.minutes} min · ${detail.effort.model} model`,'slot-effort'),requirements,link);
+function recipeCard(circuit, credit) {
+  const card = node('a', undefined, 'card');
+  const title = node('strong', circuit.title);
+  const type = node('span', circuit.admission === 'study' ? edition(circuit) : labels[circuit.target.kind], 'card-kind');
+  const stats = `${circuit.stats.parts} parts · ${circuit.stats.nodes} nodes`;
+  const tab = node('span', circuit.id.toUpperCase(), 'card-id');
+  const top = node('span', undefined, 'card-top');
+  top.append(tab, type);
+  const trace = node('span', undefined, 'trace');
+  trace.append(sparklineFor(circuit.response));
+  const measured = circuit.stats.measurements[0];
+  const gain = `${decimal.format(Number(measured.ppm) / 1000000)} V/V`;
+  const caption = node('span', undefined, 'mini-readout');
+  caption.append(node('small', measured.omega ? `At ${frequencyLabel(measured.omega)}` : 'DC gain'), node('b', gain));
+  trace.append(caption);
+  card.href = `#${keyFor(circuit)}`;
+  card.append(top, title, trace, node('span', stats, 'card-stats'), node('span', maker(circuit), 'card-author'));
+  if (circuit.admission !== 'study') {
+    card.dataset.spot = circuit.id;
+    card.querySelector('.card-author').textContent = placed(credit || circuit.author);
+  }
+  return card;
+}
+
+function slotCard(slot, status) {
+  const {id,title,detail} = slot;
+  const card = node('li', undefined, 'slot');
+  card.dataset.spot = id;
+  card.dataset.state = status?.state ?? 'open';
+  card.id = 'slot-' + id;
+  const header = node('div', undefined, 'slot-header');
+  const heading = node('div');
+  heading.append(node('span', id.toUpperCase() + ' · ' + detail.tier, 'kicker'), node('h3',title));
+  header.append(thumbnail(detail.preview), heading);
+  const requirements = node('details');
+  const list = node('ul');
+  for (const need of detail.needs) list.append(node('li',need));
+  requirements.append(node('summary','Requirements and effort'), list, node('p',detail.effort.why));
+  card.append(header, node('p',detail.summary), node('strong',detail.effort.minutes + ' min · ' + detail.effort.model + ' model','slot-effort'), requirements);
+  if (status) {
+    card.tabIndex = 0;
+    card.title = marker(status);
+    card.append(node('strong',card.title,'builder-mark'));
+  } else {
+    const link = node('a','Claim this spot','slot-link');
+    link.href = claimUrl(id);
+    link.setAttribute('aria-label','Claim this spot · ' + title);
+    card.append(node('p','How it works — reserve this slot and give its brief to your agent.'), link);
+  }
+  return card;
+}
+
+// Keep focus, disclosed requirements and the bench probe intact on quiet polls.
+const versions = new WeakMap();
+function reconcile(list, rows, key, signature, build) {
+  const old = new Map([...list.children].map(li => [li.dataset.key, li]));
+  rows.forEach((row, i) => {
+    const id = key(row), version = signature(row);
+    let li = old.get(id);
+    old.delete(id);
+    if (!li || versions.get(li) !== version) {
+      const next = build(row);
+      next.dataset.key = id;
+      versions.set(next,version);
+      if (li) {
+        const focused = li.contains(document.activeElement);
+        if (li.querySelector('details[open]')) next.querySelector('details')?.setAttribute('open','');
+        li.replaceWith(next);
+        if (focused) (next.querySelector('a') ?? next).focus({preventScroll:true});
+      }
+      li = next;
+    }
+    if (list.children[i] !== li) list.insertBefore(li,list.children[i] ?? null);
+  });
+  for (const li of old.values()) li.remove();
+}
+
+function mountDrawer() {
+  const drawer = new Drawer();
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const people = byId('people'), picker = byId('slot-tier');
+  let frame = null, replaying = false, active, selectedData, featured, available = new Map();
+  let peers = {count:null, peers:[]}, previousPieces, announcements = new Map();
+  people.checked = !reduced.matches;
+  function drawPeople() {
+    document.querySelectorAll('.visitor-dot').forEach(dot => dot.remove());
+    byId('people-count').textContent = peers.count === null ? '' : peers.count + (peers.count === 1 ? ' person here' : ' people here');
+    for (const peer of peers.peers) {
+      const card = document.querySelector('[data-spot="' + peer.id + '"]');
+      if (!card) continue;
+      const dot = node('span',undefined,'visitor-dot');
+      dot.title = peer.label;
+      dot.setAttribute('aria-label',peer.label);
+      dot.setAttribute('role','img');
+      dot.style.left = (4 + peer.x * 92) + '%';
+      dot.style.top = (4 + peer.y * 92) + '%';
+      card.append(dot);
+    }
+  }
+  const presence = mountPresence({draw:state => {peers = state; drawPeople();}});
+  function sendPoint(event) {
+    const card = event.target.closest?.('[data-spot],[data-bench-spot]');
+    if (!card) return;
+    const box = card.getBoundingClientRect();
+    const id = card.dataset.spot ?? card.dataset.benchSpot;
+    presence.move(event.type === 'focusin' ? focusPoint(id) : focusPoint(id,(event.clientX-box.left)/box.width,(event.clientY-box.top)/box.height));
+  }
+  document.addEventListener('focusin',sendPoint);
+  document.addEventListener('pointermove',sendPoint);
+  function select(focus = false) {
+    const hash = location.hash.slice(1);
+    const section = ['catalogue','commissions','studies'].includes(hash) || hash.startsWith('slot-');
+    const next = available.get(section ? active : hash) ?? featured;
+    const bench = byId('recipe');
+    if (next && next.admission !== 'study') bench.dataset.benchSpot = next.id;
+    else delete bench.dataset.benchSpot;
+    if (!next) { bench.hidden = true; active = selectedData = undefined; return; }
+    const version = JSON.stringify(next);
+    if (selectedData !== version) {
+      showRecipe(next); active = keyFor(next); selectedData = version;
+    }
+    for (const a of document.querySelectorAll('.card')) {
+      if (a.hash === '#' + active) a.setAttribute('aria-current','true');
+      else a.removeAttribute('aria-current');
+    }
+    if (focus) { byId('recipe-title').focus(); bench.scrollIntoView(); }
+  }
+  let focusBench = false;
+  document.addEventListener('click', e => {
+    const link = e.target.closest('.card,#open-bench');
+    if (!link || e.button || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (location.hash === link.hash) select(true);
+    else focusBench = true;
+  });
+  window.addEventListener('hashchange', () => { select(focusBench); focusBench = false; });
+  function recipeList(id, rows) {
+    reconcile(byId(id), rows, keyFor, c => JSON.stringify([c, drawer.accepted.get(c.id)?.handle]), c => {
+      const li = node('li');
+      li.append(recipeCard(c,drawer.accepted.get(c.id)?.handle));
       return li;
     });
-    byId('slot-cards').replaceChildren(...cards);
-  };
-  byId('tier-picker').hidden = false;
-  picker.addEventListener('change', draw);
-  draw();
-}
-
-async function main() {
-  const status = byId('load-status');
-  try {
-    const {circuits, slots, studies, seedPreview} = await loadCookbook();
-    showSlots(slots ?? [], seedPreview ?? true);
-    const collection = [...circuits, ...(studies ?? [])];
-    byId('studies').hidden = !studies?.length;
-    status.textContent = `${circuits.length} ${circuits.length === 1 ? 'circuit' : 'circuits'}`;
-    if (!collection.length) {
-      status.textContent = 'No recipes yet';
-      showState('An empty drawer', 'The first circuit that passes the check will appear here, with its wiring and measurements.', 'Add the first recipe', document.querySelector('.contribute').href);
-      return;
+  }
+  function strip(slots, pieces) {
+    const lines = [];
+    for (const s of slots) {
+      const status = drawer.status(s.id);
+      if (status) lines.push({id:s.id, text:s.title + ' · ' + marker(status), at:status.since ?? status.at});
     }
-    const cards = new Map();
-    const data = new Map(collection.map(circuit => [keyFor(circuit), circuit]));
-    const featured = circuits.find(circuit => circuit.target.kind === 'low-pass') ?? collection[0];
+    const arrivals = pieces.map(c => {
+      const event = drawer.accepted.get(c.id);
+      return {id:c.id, text:c.title + ' · ' + placed(event?.handle || c.author), at:event?.at ?? drawer.observed.get(c.id)};
+    }).sort((a,b) => (Date.parse(b.at)||0) - (Date.parse(a.at)||0));
+    lines.push(...arrivals.slice(0,5));
+    const updates = lines.filter(line => announcements.get(line.id) !== line.text).map(line => line.text);
+    const next = new Map(lines.map(line => [line.id,line.text]));
+    for (const [id] of announcements) if (!next.has(id) && slots.some(s => s.id === id))
+      updates.push(id.toUpperCase() + (drawer.failures ? ' · Live status unavailable' : ' · Slot reopened'));
+    if (updates.length) byId('announcement').textContent = updates.join('. ');
+    announcements = next;
+    const messages = lines.map(line => ({id:line.id, text:line.text + ' · ' + relativeTime(line.at)}));
+    if (!messages.length) messages.push({id:'empty',text:'Waiting for the first arrival.'});
+    reconcile(byId('activity-list'),messages,line => line.id,line => line.text,line => node('li',line.text));
+  }
+  function draw() {
+    if (!drawer.index) return;
+    const index = drawer.index, live = drawer.pieces(), circuits = frame?.circuits ?? live;
+    const studies = replaying ? [] : index.studies ?? [];
+    const outlines = frame?.outlines ?? [];
+    const collection = [...circuits,...studies];
+    available = new Map(collection.map(c => [keyFor(c),c]));
+    featured = circuits.find(c => c.target.kind === 'low-pass') ?? collection[0];
     const open = byId('open-bench');
-    open.href = `#${keyFor(featured)}`;
-    open.hidden = false;
-    byId('featured-id').append(sparklineFor(featured.response), node('span', `${featured.id.toUpperCase()} / ${featured.title}`));
-    let active;
-    let focusNext = false;
-    const select = () => {
-      const hash = location.hash.slice(1);
-      const next = data.get(['catalogue', 'commissions', 'studies'].includes(hash) ? active : hash) ?? featured;
-      if (active !== keyFor(next)) {
-        cards.get(active)?.removeAttribute('aria-current');
-        cards.get(keyFor(next)).setAttribute('aria-current', 'true');
-        showRecipe(next);
-        active = keyFor(next);
+    open.hidden = !featured;
+    if (featured && open.hash !== '#' + keyFor(featured)) {
+      open.href = '#' + keyFor(featured);
+      byId('featured-id').replaceChildren(sparklineFor(featured.response), node('span',featured.id.toUpperCase() + ' / ' + featured.title));
+    }
+    byId('featured-id').hidden = !featured;
+    byId('studies').hidden = !studies.length;
+    byId('commissions').hidden = replaying;
+    byId('state-panel').hidden = true;
+    if (!collection.length && !replaying)
+      showState('An empty drawer', 'The first checked circuit will appear here.', 'Browse recipe slots', '#commissions');
+    const count = circuits.length + outlines.length;
+    const label = count + (count === 1 ? ' circuit' : ' circuits');
+    if (byId('load-status').textContent !== label) byId('load-status').textContent = label;
+    recipeList('cards',circuits);
+    recipeList('study-cards',studies);
+    reconcile(byId('former-cards'), outlines, r => r.item_id, r => JSON.stringify(r), r => {
+      const li = node('li', undefined, 'slot');
+      li.append(node('span',r.item_id.toUpperCase(),'kicker'), node('h3',r.title || r.item_id), node('p','Historical outline · ' + placed(r.handle)));
+      return li;
+    });
+    if (!replaying) {
+      const built = new Set(live.map(c => c.id));
+      const slots = [...drawer.briefs.values()].filter(s => !built.has(s.id) && (index.slots?.some(row => row.id === s.id) || drawer.removed.has(s.id)));
+      const selected = slots.filter(s => picker.value === 'all' || s.detail.tier === picker.value);
+      byId('tier-picker').hidden = false;
+      byId('slot-count').textContent = selected.filter(s => !drawer.status(s.id)).length + ' open';
+      byId('slot-state').textContent = index.seedPreview ? 'Bundled snapshot · confirm availability at the contribution desk.' : selected.length ? '' : 'No slots in this selection.';
+      reconcile(byId('slot-cards'), selected, s => s.id, s => JSON.stringify([s,marker(drawer.status(s.id))]), s => slotCard(s,drawer.status(s.id)));
+      strip(slots,live);
+      for (const id of built) if (previousPieces && !previousPieces.has(id)) {
+        document.querySelector('#cards [data-spot="' + id + '"]')?.classList.add('arrived');
       }
-      if (focusNext) {
-        byId('recipe-title').focus();
-        byId('recipe').scrollIntoView();
-      }
-      focusNext = false;
-    };
-    const activate = (event) => {
-      if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      focusNext = true;
-      if (location.hash === event.currentTarget.hash) select();
-    };
-    open.addEventListener('click', activate);
-    for (const circuit of collection) {
-      const item = node('li');
-      const card = node('a', undefined, 'card');
-      const title = node('strong', circuit.title);
-      const type = node('span', circuit.admission === 'study' ? edition(circuit) : labels[circuit.target.kind], 'card-kind');
-      const stats = `${circuit.stats.parts} parts · ${circuit.stats.nodes} nodes`;
-      const tab = node('span', circuit.id.toUpperCase(), 'card-id');
-      const top = node('span', undefined, 'card-top');
-      top.append(tab, type);
-      const trace = node('span', undefined, 'trace');
-      trace.append(sparklineFor(circuit.response));
-      const measured = circuit.stats.measurements[0];
-      const gain = `${decimal.format(Number(measured.ppm) / 1000000)} V/V`;
-      const caption = node('span', undefined, 'mini-readout');
-      caption.append(node('small', measured.omega ? `At ${frequencyLabel(measured.omega)}` : 'DC gain'), node('b', gain));
-      trace.append(caption);
-      card.href = `#${keyFor(circuit)}`;
-      card.append(top, title, trace, node('span', stats, 'card-stats'), node('span', maker(circuit), 'card-author'));
-      card.addEventListener('click', activate);
-      cards.set(keyFor(circuit), card);
-      item.append(card);
-      byId(circuit.admission === 'study' ? 'study-cards' : 'cards').append(item);
+      previousPieces = built;
     }
     select();
-    if (data.has(location.hash.slice(1))) byId('recipe').scrollIntoView();
-    window.addEventListener('hashchange', select);
-  } catch {
-    status.textContent = 'The cookbook could not be loaded. Reload to try again.';
-    showState('The index is unavailable', 'The recipe data did not load. Try opening the drawer again.', 'Reload the index', './');
-  } finally {
+    drawPeople();
     document.querySelector('.loading').hidden = true;
   }
+  const watch = watchDrawer(drawer,draw);
+  function syncPresence() {
+    presence.enable(!document.hidden && !replaying && people.checked);
+  }
+  function syncLive() { watch(!document.hidden && !replaying); syncPresence(); }
+  const player = mountReplay({pieces:() => drawer.pieces(), reduced, render:f => {frame = f; draw();}, mode:on => {
+    replaying = on; byId('people-control').hidden = on; syncLive();
+  }});
+  people.onchange = syncPresence;
+  reduced.addEventListener('change', () => { people.checked = !reduced.matches; syncPresence(); });
+  picker.onchange = draw;
+  document.addEventListener('visibilitychange',syncLive);
+  window.addEventListener('pagehide',() => {watch(false);presence.enable(false);});
+  window.addEventListener('pageshow',e => {if (e.persisted) syncLive();});
+  async function init() {
+    try { drawer.publish(await readIndex(AbortSignal.timeout(8000)), Date.now()); draw(); }
+    catch {
+      byId('load-status').textContent = 'The cookbook could not be loaded.';
+      document.querySelector('.loading').hidden = true;
+      showState('The index is unavailable','Try opening the drawer again.','Reload the index','./');
+    }
+    await player.sync(); syncLive();
+    if (available.has(location.hash.slice(1))) byId('recipe').scrollIntoView();
+  }
+  void init();
 }
-
 function showState(title, note, label, url) {
   byId('state-title').textContent = title;
   byId('state-note').textContent = note;
@@ -239,4 +364,4 @@ byId('theme').onclick = () => {
   try { localStorage.setItem('cookbook-theme', preference); } catch {}
   applyTheme();
 };
-main();
+mountDrawer();

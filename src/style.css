@@ -106,6 +106,30 @@ table {border-collapse:collapse;width:100%;text-align:left;font:12px/1.4 var(--m
 @media(min-width:661px) and (max-width:930px){#slot-cards {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:660px){.masthead nav{gap:6px}.brand span{display:none}.slot-header{grid-template-columns:100px 1fr}.workshop{margin-top:28px}}
 
+.drawer-tools {display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.drawer-tools a,.drawer-tools button {padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:4px;color:var(--ink);font:600 14px system-ui}
+.drawer-tools label,#people-count,#replay-position {font:13px/1.5 var(--mono)}
+.drawer-tools label {display:inline-flex;align-items:center;gap:6px}
+#scrubber {width:min(35vw,220px);accent-color:var(--trace)}
+#happening,#replay-panel {padding:16px;margin:0 0 18px;background:var(--pale);border-inline-start:3px solid var(--trace)}
+#happening h3 {font:500 22px var(--serif)}
+#activity-list {margin:8px 0 0;padding-inline-start:18px;color:var(--muted);font-size:13px;line-height:1.5}
+.visually-hidden {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.slot {position:relative}
+.slot-link::after {content:"";position:absolute;inset:0}
+.slot details {position:relative;z-index:1}
+.slot:focus-within {outline:2px solid var(--focus);outline-offset:2px}
+.builder-mark {font:600 13px/1.4 var(--mono);border-inline-start:4px solid var(--focus);padding-left:9px}
+.slot[data-state=claimed] {border-top:4px dashed var(--focus)}
+.slot:is([data-state=submitted],[data-state=checked],[data-state=agreeing]) {outline:2px solid var(--trace)}
+.visitor-dot {position:absolute;pointer-events:none;border-radius:50%;width:10px;height:10px;background:var(--focus);border:2px solid var(--card);box-shadow:0 0 0 1px var(--ink)}
+@media(prefers-reduced-motion:no-preference) {
+  .slot:is([data-state=submitted],[data-state=checked],[data-state=agreeing]) {animation:checking 1.8s ease-in-out infinite alternate}
+  @keyframes checking {to {outline-color:var(--line)}}
+  .arrived {animation:arrive 1.3s ease-out}
+  @keyframes arrive {from {transform:translateY(-5px);box-shadow:0 0 0 4px var(--focus)}}
+}
+
 /* A compact field-guide masthead leaves the selected circuit on the desk. */
 .intro {display:block;padding:32px 0 28px}
 .intro-copy {display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,34%);align-items:end;gap:6px 40px}

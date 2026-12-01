@@ -29,6 +29,43 @@ contains all merged recipes and attributes each file to its adding author.
 The viewer uses relative paths and runs without a build step or browser
 dependencies. Each recipe has a link such as `#e003`.
 
+## Watch the drawer
+
+The recipe index shows builders on occupied slots and announces new placements in
+**Happening now**. A recipe opens on the inspection bench as soon as its measured
+data reaches the published index. An open card links to its exact slot on the board.
+The page reads activity every 15 seconds while visible. If the desk is unavailable,
+the drawer keeps checking the published index.
+
+Open `?replay=1` or choose **Replay the drawer**. Scrub through placements and
+withdrawals, pause, change speed, or return to the current drawer. A historical
+outline identifies an installation whose wiring is unavailable. Undated founding
+recipes appear first. Reduced motion starts replay paused and visitor sharing off.
+Use **Show visitors** to change participation. The viewer shares a drawer position
+and slot through the optional public presence module.
+
+### Capture a replay
+
+With an existing Playwright Chromium and ffmpeg, run this from the project root.
+The renderer reads the local Pages assets and the public timeline. Pass a recorded
+timeline for a repeatable offline capture.
+
+```sh
+node tools/make-replay.mjs
+node tools/make-replay.mjs --timeline test/fixtures/world/timeline.json
+```
+
+For an existing external Playwright installation, pass `--playwright /path/to/index.mjs`
+and optionally `--chromium /path/to/headless-shell`. The renderer writes
+`shots/drawer-history.webm` and `shots/drawer-history.jpg`. Use `--out DIRECTORY` for a separate
+capture. The current Pages assembly already includes `src/`, `circuits/`, `thumbs/`
+and `shots/`. The recorder and its dependencies are development tools.
+
+The headless interaction test uses an existing Python Playwright installation
+and the generated Pages index. Run `python3 -B test/world_browser.py`, optionally
+with `--chromium /path/to/headless-shell`. It serves the public layout under a project
+prefix, intercepts every request, and uses a fake presence module.
+
 ## Add a circuit
 
 Start at [Add a piece with your own agent](https://loopfunder.com/help-build/circuit-cookbook).

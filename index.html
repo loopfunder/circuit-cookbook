@@ -52,7 +52,21 @@
     <section id="catalogue" aria-labelledby="catalogue-title">
       <div class="section-heading"><h2 id="catalogue-title">Recipe index</h2><p id="load-status" role="status">Loading recipes…</p></div>
       <div class="hero-action"><a class="primary" id="open-bench" hidden>Inspect a circuit <span aria-hidden="true">↗</span></a><span id="featured-id" class="kicker"></span></div>
-      <div class="loading" aria-hidden="true"><i></i><i></i><i></i></div><ul id="cards" class="cards"></ul>
+      <div class="drawer-tools">
+        <a id="replay-link" href="?replay=1">Replay the drawer</a>
+        <label id="people-control"><input id="people" type="checkbox"> Show visitors</label><span id="people-count"></span>
+      </div>
+      <section id="replay-panel" aria-label="Drawer replay" hidden>
+        <div class="drawer-tools"><button id="back-live" type="button">Return to live</button><button id="play" type="button">Play</button>
+          <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+          <label>Replay position <input id="scrubber" type="range" min="0" step="1" value="0"></label>
+        </div>
+        <p id="replay-position" role="status"></p><small id="history-note"></small>
+      </section>
+      <section id="happening" aria-labelledby="activity-title"><h3 id="activity-title">Happening now</h3><ul id="activity-list"></ul>
+        <div id="announcement" class="visually-hidden" role="status" aria-live="polite"></div>
+      </section>
+      <div class="loading" aria-hidden="true"><i></i><i></i><i></i></div><ul id="cards" class="cards"></ul><ul id="former-cards" class="cards"></ul>
       <div id="state-panel" hidden><h3 id="state-title"></h3><p id="state-note"></p><a id="state-link"></a></div>
     </section>
     <section id="studies" class="workshop" aria-labelledby="studies-title" hidden>
@@ -62,7 +76,7 @@
       <ul id="study-cards" class="cards"></ul>
     </section>
     <section id="commissions" class="workshop" aria-labelledby="slots-title">
-      <div class="section-heading"><h2 id="slots-title">Open recipe slots</h2><span id="slot-count" class="kicker"></span></div>
+      <div class="section-heading"><h2 id="slots-title">Recipe slots</h2><span id="slot-count" class="kicker"></span></div>
       <label class="tier-picker" id="tier-picker" hidden>Tier <select id="slot-tier"><option value="all">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select></label>
       <p id="slot-state" role="status"></p><ul id="slot-cards" class="cards"></ul>
     </section>

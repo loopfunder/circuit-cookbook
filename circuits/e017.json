@@ -1,0 +1,13 @@
+{
+  "id": "e017",
+  "title": "Quick Edge Coupler",
+  "purpose": "Bring fast edges from a drifting bench signal to a high impedance monitor. Two coupling capacitors block the baseline while separate returns set the recovery at each node.",
+  "output": 3,
+  "parts": [
+    { "type": "V", "a": 1, "b": 0 },
+    { "type": "C", "a": 1, "b": 2, "value": 470 },
+    { "type": "R", "a": 2, "b": 0, "value": 1000 },
+    { "type": "C", "a": 2, "b": 3, "value": 33 },
+    { "type": "R", "a": 3, "b": 0, "value": 10000 }
+  ]
+}

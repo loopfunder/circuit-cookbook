@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "catalog": "circuits",
+  "index": "circuits/index.json",
+  "checker": "circuit.mjs",
+  "stage": "circuit",
+  "registry": "build-circuits-index.mjs",
+  "seedIds": [
+    "e001",
+    "e002",
+    "e003"
+  ],
+  "specs": true,
+  "pages": [
+    "index.html",
+    "src",
+    "circuits",
+    "LICENSE",
+    "LICENSE-CIRCUITS",
+    "NOTICE"
+  ]
+}

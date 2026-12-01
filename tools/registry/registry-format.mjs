@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+import { credit, addedCredit } from './history.mjs';
+import { loadProject } from '../desk-check/lib/common.mjs';
+// Produce the static index from merged circuit files and the adding commits.
+// Credit comes from the latest addition in topological history. Only the
+// trusted desk App may credit a builder through a Builder: ~handle line.
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checkCircuit, IDS, LIMITS, loadSpec } from '../desk-check/circuit.mjs';
+import { exactArithmetic, gainPpm, solveNetwork } from '../desk-check/lib/network.mjs';
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+export { handleFrom, parseLog } from './history.mjs';
+export function authorFrom(record) {
+  return credit(record, loadProject(join(ROOT, 'desk/project.json')).desk_bot_id);
+}
+
+const SEEDS = IDS.slice(0, 3);
+const SEED_AUTHOR = 'msanchezgrice';
+
+function responseFor(data, target, measurements) {
+  const divider = target.kind === 'divider';
+  const low = divider ? 1 : Math.max(1, Math.floor(Math.min(target.pass_omega, target.stop_omega) / 10));
+  const high = divider ? 1000000 : Math.min(LIMITS.maxOmega, Math.max(target.pass_omega, target.stop_omega) * 10);
+  const unique = new Set(divider ? [] : [target.pass_omega, target.stop_omega]);
+  for (let i = 0; i <= 48; i++) unique.add(Math.round(low * (high / low) ** (i / 48)));
+  const math = exactArithmetic();
+  return [...unique].sort((a, b) => a - b).map((omega) => [
+    omega,
+    Number(divider ? measurements[0].ppm : gainPpm(solveNetwork(data, omega, math).voltage)),
+  ]);
+}
+
+export function buildCircuitsIndex(entries) {
+  const circuits = [];
+  const skipped = [];
+  for (const e of [...entries].sort((a, b) => a.file.localeCompare(b.file))) {
+    const id = e.file.replace(/\.json$/, '');
+    try {
+      const spec = loadSpec(join(ROOT, 'desk', 'items'), id);
+      // Recheck historical item contracts independently. Cross-slot
+      // de-duplication belongs to the PR check against the merge base.
+      const result = checkCircuit(e.text, { expectedId: id, spec });
+      if (!result.ok) throw new Error(result.errors[0]);
+      circuits.push({
+        ...result.data,
+        author: authorFrom(e) ?? (SEEDS.includes(id) ? SEED_AUTHOR : 'unknown'),
+        target: spec.target,
+        stats: result.stats,
+        response: responseFor(result.data, spec.target, result.stats.measurements),
+      });
+    } catch (error) {
+      skipped.push({ file: e.file, reason: error.message });
+    }
+  }
+  return { index: { version: 1, generated_by: 'tools/registry/build-circuits-index.mjs', circuits }, skipped };
+}
+
+export function addedBy(file, cwd = ROOT) {
+  return addedCredit("circuits/" + file, cwd);
+}
+
+export function main() {
+  const args = new Set(process.argv.slice(2));
+  const seedPreview = args.has('--seed-preview');
+  const preview = seedPreview || args.has('--preview');
+  const dir = join(ROOT, 'circuits');
+  const knownFiles = (seedPreview ? SEEDS : IDS).map((id) => `${id}.json`);
+  const files = readdirSync(dir).filter((file) => knownFiles.includes(file));
+  const entries = files.map((file) => ({
+    file, text: readFileSync(join(dir, file), 'utf8'), ...(preview ? {} : addedBy(file)),
+  }));
+  const { index, skipped } = buildCircuitsIndex(entries);
+  if (skipped.length) {
+    for (const s of skipped) console.error(`could not index ${s.file}: ${s.reason}`);
+    process.exitCode = 1;
+    return;
+  }
+  const target = seedPreview ? join(ROOT, 'src', 'seed-index.json') : join(dir, 'index.json');
+  const next = `${JSON.stringify(index)}\n`;
+  if (args.has('--check')) {
+    let current;
+    try { current = readFileSync(target, 'utf8'); } catch {}
+    if (current !== next) {
+      console.error('circuit index is out of date');
+      process.exitCode = 1;
+    }
+    return;
+  }
+  writeFileSync(target, next);
+  console.log(`${index.circuits.length} circuits indexed.`);
+}

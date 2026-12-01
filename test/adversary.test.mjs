@@ -254,10 +254,10 @@ test('final step requires an explicit expected stage', (t) => {
   assert.equal(cli('final', '--out', dir).status, 1);
 });
 
-test('gate binds the removal branch to its base slot, with optional desk suffix', () => {
+test('gate binds the removal branch to its base slot, with the exact desk suffix', () => {
   const project = json('desk/project.json');
   for (
-    const [suffix, ok] of [['e004', true], ['e004-abc123', true], ['e005-abc123', false], ['e0044', false]]
+    const [suffix, ok] of [['e004-deadbeef', true], ['e004', false], ['e004-abc123', false], ['e005-deadbeef', false], ['e0044-deadbeef', false]]
   ) {
     const result = evaluateGate({
       project,
@@ -470,14 +470,14 @@ test('all three seeds remain duplicates when their representation changes', () =
 
 test('the fetch checks the event revision and its base before using the change list', () => {
   const workflow = readFileSync('.github/workflows/desk-check.yml', 'utf8');
-  const start = workflow.indexOf(' symbolic-ref HEAD');
-  const end = workflow.indexOf(' diff --name-status', start);
-  const verification = workflow.slice(start, end);
-  assert.match(workflow, /EXPECTED_BASE: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
-  assert.match(verification, /rev-parse HEAD\)" != "\$GITHUB_SHA"/);
-  assert.match(verification, /rev-parse HEAD\^1\)" != "\$EXPECTED_BASE"/);
-  assert.match(verification, /exit 1/);
-  assert.match(workflow, /diff --name-status -z --no-renames HEAD\^1 HEAD \| head -c 204/);
+  for (const [flag, env, expression] of [
+    ['base', 'EVENT_BASE', 'github.event.pull_request.base.sha'],
+    ['head', 'EVENT_HEAD', 'github.event.pull_request.head.sha'],
+    ['merge', 'EVENT_MERGE', 'github.sha'],
+  ]) {
+    assert.ok(workflow.includes(env + ': $' + '{{ ' + expression + ' }}'));
+    assert.ok(workflow.includes('--' + flag + ' "$' + env + '"'));
+  }
 });
 
 test('a low-pass item verifies its two points even for a response that rises again', () => {

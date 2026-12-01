@@ -1,0 +1,11 @@
+{
+  "id": "e002",
+  "title": "AC coupling stage",
+  "purpose": "Block a slow input offset while passing faster changes to the resistive load.",
+  "output": 2,
+  "parts": [
+    { "type": "V", "a": 1, "b": 0 },
+    { "type": "C", "a": 1, "b": 2, "value": 1000 },
+    { "type": "R", "a": 2, "b": 0, "value": 1000 }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "circuit-cookbook",
+  "title": "Circuit Cookbook",
+  "summary": "Build a public cookbook of small passive circuits. Each recipe has a schematic and a response verified against its own target.",
+  "item_one": "recipe slot",
+  "item_many": "recipe slots",
+  "built_one": "circuit",
+  "built_many": "circuits",
+  "whole_name": "cookbook",
+  "site_label": "Open the cookbook"
+}

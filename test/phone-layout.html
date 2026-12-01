@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Cookbook phone layout regression</title>
+<p id="status" role="status">Checking the recipe view…</p>
+<iframe title="Cookbook at phone width" width="320" height="720"></iframe>
+<script type="module">
+  const frame = document.querySelector('iframe');
+  const status = document.querySelector('#status');
+  try {
+    const loaded = new Promise(resolve => frame.addEventListener('load', resolve, {once:true}));
+    frame.src = '../index.html#e003';
+    await loaded;
+    const page = frame.contentDocument;
+    for (let i = 0; i < 100 && !page.querySelector('a[aria-current]'); i++) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    if (page.querySelector('a[aria-current]')?.hash !== '#e003') throw Error('Nested deep link did not load');
+    if (!page.querySelector('#recipe-kind').textContent.includes('Low-pass target')) {
+      throw Error('The item label must identify the measured target');
+    }
+    const author = page.querySelector('#recipe-author');
+    author.textContent = 'By @' + 'a'.repeat(39);
+    page.querySelector('#recipe-title').textContent = 'T'.repeat(60);
+    page.querySelector('#recipe-purpose').textContent = 'P'.repeat(200);
+    for (const width of [320, 375]) {
+      frame.width = width;
+      if (author.scrollWidth > author.clientWidth || page.documentElement.scrollWidth > frame.contentWindow.innerWidth) {
+        throw Error('Horizontal overflow at ' + width + ' px');
+      }
+    }
+    status.textContent = 'PASS';
+  } catch (error) {
+    status.textContent = 'FAIL — ' + error.message;
+    throw error;
+  }
+</script>
+</html>

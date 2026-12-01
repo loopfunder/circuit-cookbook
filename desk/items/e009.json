@@ -1,0 +1,43 @@
+{
+  "item_id": "e009",
+  "title": "A warm-up",
+  "brief": "Add one original circuit at circuits/e009.json with DC gain from 207598 to 217598 ppm inclusive. Gain is measured in parts per million of the input amplitude. Use at most 3 parts including a single fixed source and only the values in this item's spec.allowed arrays.\n\nUse two resistors and take the output at their junction. Start with a 10000 ohm resistor on the input side.\n\nRead docs/FORMAT.md and run node tools/desk-check/local.mjs circuits/e009.json. Your PR title is exactly e009.",
+  "acceptance": "One new file at circuits/e009.json within 4096 bytes. The deterministic check must prove DC gain from 207598 to 217598 ppm inclusive, the part limits, valid and useful connections, and a distinct circuit.",
+  "points": 10,
+  "slot_path": "circuits/e009.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_parts": 3,
+    "allowed": {
+      "R": [
+        1000,
+        1200,
+        1500,
+        1800,
+        2200,
+        2700,
+        3300,
+        3900,
+        4700,
+        5600,
+        6800,
+        8200,
+        10000,
+        12000,
+        15000,
+        18000,
+        22000,
+        27000,
+        33000
+      ],
+      "C": [],
+      "L": []
+    },
+    "target": {
+      "kind": "divider",
+      "min_ppm": 207598,
+      "max_ppm": 217598
+    }
+  }
+}

@@ -1,0 +1,10 @@
+Circuit Cookbook
+Copyright 2026 msanchezgrice and the contributors listed in the Git history.
+
+Code and documentation are licensed under the Apache License, Version 2.0.
+See LICENSE.
+
+Each contributed recipe under circuits/ is licensed by its contributor under
+Creative Commons Attribution 4.0 International. See LICENSE-CIRCUITS. Credit
+the author displayed in the generated circuits/index.json when you reuse a
+recipe.

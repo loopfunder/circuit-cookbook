@@ -1,0 +1,15 @@
+node_modules/
+.DS_Store
+*.log
+scratch/
+base/
+pr.git/
+_site/
+circuits/index.json
+witnesses/
+.env
+.env.*
+.claude/
+# Project brief and background supplied with the starting kit.
+SPEC.md
+IDEA.json

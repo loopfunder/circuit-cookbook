@@ -1,0 +1,62 @@
+{
+  "item_id": "e002",
+  "title": "AC coupling",
+  "brief": "Add one original circuit at circuits/e002.json with high-pass gain at least 975000 ppm at 5000 rad/s and at most 100000 ppm at 100 rad/s. Gain is measured in parts per million of the input amplitude. Use at most 5 parts including a single fixed source and only the values in this item's spec.allowed arrays.\n\nPut the capacitor between input and output, and the resistor from output to ground.\n\nRead docs/FORMAT.md and run node tools/desk-check/local.mjs circuits/e002.json. Your PR title is exactly e002.",
+  "acceptance": "One new file at circuits/e002.json within 4096 bytes. The deterministic check must prove high-pass gain at least 975000 ppm at 5000 rad/s and at most 100000 ppm at 100 rad/s, the part limits, valid and useful connections, and a distinct circuit.",
+  "points": 20,
+  "slot_path": "circuits/e002.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_parts": 5,
+    "allowed": {
+      "R": [
+        100,
+        220,
+        470,
+        1000,
+        2200,
+        4700,
+        10000,
+        22000,
+        47000
+      ],
+      "C": [
+        10,
+        12,
+        15,
+        18,
+        22,
+        27,
+        33,
+        39,
+        47,
+        56,
+        68,
+        82,
+        100,
+        220,
+        470,
+        1000,
+        2200,
+        4700
+      ],
+      "L": [
+        1000,
+        2200,
+        4700,
+        10000,
+        22000,
+        47000,
+        100000
+      ]
+    },
+    "target": {
+      "kind": "high-pass",
+      "pass_omega": 5000,
+      "pass_min_ppm": 975000,
+      "stop_omega": 100,
+      "stop_max_ppm": 100000
+    }
+  }
+}

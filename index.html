@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A community-built collection of passive circuits with schematics and verified responses.">
+  <title>Circuit Cookbook</title>
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#catalogue">Skip to circuit recipes</a>
+  <header class="masthead shell">
+    <a class="brand" href="./" aria-label="Circuit Cookbook home">
+      <svg aria-hidden="true" viewBox="0 0 36 36" width="36" height="36">
+        <rect width="36" height="36" rx="7" fill="currentColor"/>
+        <path d="M7 18h5l2.5-6 4.5 12 4-9 2 3h4" fill="none" stroke="#dbf3a7" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <span>Circuit Cookbook</span>
+    </a>
+    <a class="contribute" href="https://loopfunder.com/help-build/circuit-cookbook">Add a piece with your own agent <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Circuit<br> Cookbook<span>.</span></h1>
+        <p>A growing reference for passive circuits. Explore the wiring, trace the response, and see the measurements each recipe was checked against.</p>
+      </div>
+      <svg class="intro-drawing" viewBox="0 0 430 235" aria-hidden="true">
+        <defs>
+          <pattern id="paper-grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 18V0h18" fill="none" stroke="#dadbd1"/></pattern>
+        </defs>
+        <rect x="0" y="0" width="430" height="235" fill="url(#paper-grid)"/>
+        <path d="M35 169v-28h44v-42h50m61 0h44v63h41m66 0h46v-30m-258-33 8-13 10 26 11-26 11 26 11-26 10 13M233 99h71v-36h48" fill="none" stroke="#272f29" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M275 162c0-31 16-31 16 0 0-31 17-31 17 0 0-31 17-31 17 0 0-31 16-31 16 0" fill="none" stroke="#272f29" stroke-width="2.5"/>
+        <circle cx="234" cy="99" r="6" fill="#5c8b2d"/>
+        <circle cx="35" cy="169" r="5" fill="#f5f4eb" stroke="#272f29" stroke-width="2"/>
+        <circle cx="387" cy="132" r="5" fill="#f5f4eb" stroke="#272f29" stroke-width="2"/>
+        <circle cx="352" cy="63" r="5" fill="#f5f4eb" stroke="#272f29" stroke-width="2"/>
+      </svg>
+    </section>
+    <section id="catalogue" aria-labelledby="catalogue-title">
+      <div class="section-heading">
+        <h2 id="catalogue-title">Browse recipes</h2>
+        <p id="load-status" role="status">Loading recipes…</p>
+      </div>
+      <ul id="cards" class="cards"></ul>
+    </section>
+    <article id="recipe" class="recipe" aria-labelledby="recipe-title" hidden>
+      <header class="recipe-heading">
+        <div>
+          <p id="recipe-kind" class="eyebrow"></p>
+          <h2 id="recipe-title" tabindex="-1"></h2>
+          <p id="recipe-purpose"></p>
+        </div>
+        <p id="recipe-author"></p>
+      </header>
+      <div class="figures">
+        <figure class="schematic">
+          <figcaption><strong>Schematic</strong><span>1 V input</span></figcaption>
+          <div id="schematic"></div>
+          <p class="figure-note">Dots join a part to a node rail. The parts table lists every connection.</p>
+        </figure>
+        <figure class="response">
+          <figcaption><strong>Magnitude response</strong><span>V out / V in</span></figcaption>
+          <div id="response"></div>
+          <p class="figure-note" id="curve-note"></p>
+        </figure>
+      </div>
+      <div class="readouts">
+        <section aria-labelledby="parts-title">
+          <h3 id="parts-title">Parts and connections</h3>
+          <table>
+            <thead><tr><th scope="col">Part</th><th scope="col">Value</th><th scope="col">Nodes</th></tr></thead>
+            <tbody id="part-rows"></tbody>
+          </table>
+        </section>
+        <section aria-labelledby="checks-title">
+          <h3 id="checks-title">Verification</h3>
+          <p id="recipe-counts"></p>
+          <table>
+            <thead><tr><th scope="col">Test</th><th scope="col">Measured</th><th scope="col">Required</th></tr></thead>
+            <tbody id="check-rows"></tbody>
+          </table>
+        </section>
+      </div>
+    </article>
+    <noscript><p>Enable JavaScript to browse the cookbook and inspect the schematics.</p></noscript>
+  </main>
+  <footer class="footer shell">
+    <span>Circuit Cookbook</span>
+    <span>Ideal circuit models for learning</span>
+    <a href="./LICENSE-CIRCUITS">Circuit licence · CC BY 4.0</a>
+  </footer>
+</body>
+</html>

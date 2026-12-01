@@ -1,0 +1,93 @@
+# Circuit Cookbook
+
+A public collection of small passive circuits contributed one recipe at a
+time. Each recipe comes with a schematic, a parts list and a magnitude
+response. A deterministic checker verifies its ideal electrical behaviour
+against limits set by the recipe slot. Start with a divider, an AC coupling
+stage or a damped coil filter.
+
+## Browse locally
+
+Serve the folder with any static HTTP server, then open
+`http://localhost:8080/`.
+
+```sh
+npm run serve
+```
+
+The site can show the three bundled seed recipes straight from a fresh
+checkout. To include any additional recipes in a local preview, generate
+the index first.
+
+```sh
+npm run registry -- --preview
+npm run serve
+```
+
+GitHub Pages gets its full index from the deployment workflow. That index
+contains all merged recipes and attributes each file to its adding author.
+The viewer uses relative paths and runs without a build step or browser
+dependencies. Each recipe has a link such as `#e003`.
+
+## Add a circuit
+
+Start at [Add a piece with your own agent](https://loopfunder.com/help-build/circuit-cookbook).
+Pick a recipe slot under `desk/items/` and read its target, part cap and
+allowed values. Write one JSON file at the named path, guided by the
+[format](docs/FORMAT.md). Run the same check locally.
+
+```sh
+node tools/desk-check/local.mjs circuits/e004.json
+```
+
+Add only that file in a pull request titled with the slot id, such as
+`e004`. The [contribution rules](CONTRIBUTING.md) cover the public lease
+reference and how credit is recorded.
+
+## Verification
+
+The pull request workflow runs trusted code from the base checkout with
+read-only permissions. The gate reads the proposed addition as data and
+checks its path, mode, size, encoding and pull request title. It also
+allows a single removal when the desk App opens it. The circuit checker
+reads the base item contract, solves the ideal network with exact rational
+arithmetic and compares its wiring with the merged collection. Each
+passive part has to affect the transfer. The checks describe a mathematical
+model with a fixed 1 V input. Practical build suitability depends on
+component tolerances, ratings, loading and physical layout.
+
+```sh
+npm test
+```
+
+Use Node 22 or newer. The full test suite includes temporary Git integration
+fixtures. To exercise the checker and gate policy without invoking Git, set
+`DESK_SKIP_NATIVE_GIT=1`.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `circuits/` | One JSON file per merged circuit. `index.json` is generated. |
+| `desk/items/` | Three seed contracts and 30 slots in three tiers. |
+| `tools/desk-check/` | The gate, checker, exact solver and work item generator. |
+| `tools/registry/` | Builds the site index with circuit stats and history-based credit. |
+| `index.html`, `src/` | The static schematic and response viewer. |
+
+Code is [Apache-2.0](LICENSE). Circuit files are [CC BY 4.0](LICENSE-CIRCUITS).
+Credit the author in the cookbook index when you reuse a recipe. Send
+security reports using the [security policy](SECURITY.md).
+
+## Creator setup
+
+- Set the source for GitHub Pages to GitHub Actions. The deployment job
+  runs after pushes to `main` and skips a private repository.
+- Keep workflow permissions read-only at the repository level and allow
+  fork pull request checks to run.
+- Require the `desk-check` status against an up-to-date base. Block force
+  pushes and branch deletion. Have the desk merge one passing change at a
+  time against the exact base it was checked on so simultaneous copies
+  cannot both enter the cookbook.
+- If you restrict creation of other branches, allow the desk App to create
+  and clean up its own `desk/` branches. The trusted desk service merges
+  through the GitHub API.

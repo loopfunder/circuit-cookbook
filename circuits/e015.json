@@ -1,0 +1,11 @@
+{
+  "id": "e015",
+  "title": "Knock Gate RL High-Pass",
+  "purpose": "Take the output across the coil to emphasize sharp edges over slow drift. The ideal corner is about 1.6 kHz; use a high-impedance probe and expect real coil resistance to leave some DC.",
+  "output": 2,
+  "parts": [
+    { "type": "V", "a": 1, "b": 0 },
+    { "type": "R", "a": 1, "b": 2, "value": 470 },
+    { "type": "L", "a": 2, "b": 0, "value": 47000 }
+  ]
+}

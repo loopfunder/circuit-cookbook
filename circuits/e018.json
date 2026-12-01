@@ -1,0 +1,14 @@
+{
+  "id": "e018",
+  "title": "Steady Needle Averager",
+  "purpose": "Smooth a simulated speed signal before a high impedance readout. Two capacitor returns absorb faster chatter, and a resistor across the series coil damps the transition.",
+  "output": 3,
+  "parts": [
+    { "type": "V", "a": 1, "b": 0 },
+    { "type": "R", "a": 1, "b": 2, "value": 470 },
+    { "type": "C", "a": 2, "b": 0, "value": 470 },
+    { "type": "L", "a": 2, "b": 3, "value": 100000 },
+    { "type": "R", "a": 2, "b": 3, "value": 1000 },
+    { "type": "C", "a": 3, "b": 0, "value": 470 }
+  ]
+}

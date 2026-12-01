@@ -105,3 +105,63 @@ table {border-collapse:collapse;width:100%;text-align:left;font:12px/1.4 var(--m
 .slot-link {margin-top:auto;padding-top:9px;border-top:1px solid var(--line);text-underline-offset:3px}
 @media(min-width:661px) and (max-width:930px){#slot-cards {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:660px){.masthead nav{gap:6px}.brand span{display:none}.slot-header{grid-template-columns:100px 1fr}.workshop{margin-top:28px}}
+
+/* A compact field-guide masthead leaves the selected circuit on the desk. */
+.intro {display:block;padding:32px 0 28px}
+.intro-copy {display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,34%);align-items:end;gap:6px 40px}
+.intro-copy>.kicker {grid-column:1/-1}
+h1 {font-size:clamp(50px,6.8vw,99px);line-height:1;margin:0}
+h1 em {display:inline}
+.lede {font-size:16px;max-width:42ch;padding-bottom:4px}
+
+.recipe {margin-top:0}
+.bench-top {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 18px;background:var(--ink);color:var(--paper)}
+.bench-top h2,.bench-top a {font:600 12px/1.5 var(--mono)}
+.bench-top h2 {text-transform:uppercase;letter-spacing:.1em}
+.bench-top a {text-underline-offset:3px}
+.credit-line {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.recipe-heading {display:block;background:var(--card);border:1px solid var(--line);border-bottom:0;padding:22px 26px 20px}
+.recipe-heading h3 {margin:4px 0 7px}
+#recipe-author {margin-top:4px}
+.figures {gap:0;border:1px solid var(--line)}
+.figures figure {border:0;border-radius:0}
+.figures figcaption strong {font:500 19px var(--serif)}
+.figures .schematic {--bench:#173630;background:var(--bench)}
+.figures .schematic figcaption {border-color:#547069}
+#schematic {overflow-x:auto;display:block;align-content:center;background-image:linear-gradient(#81b3a217 1px,transparent 1px),linear-gradient(90deg,#81b3a217 1px,transparent 1px);background-size:20px 20px}
+#schematic svg {max-height:264px}
+.rail {stroke:#9ab9ac}
+.schematic .probe {border-top:1px solid #547069;padding-top:10px}
+.schematic .probe input {accent-color:var(--gold)}
+.schematic :focus-visible {outline-color:var(--gold);outline-offset:-3px}
+.meters {display:grid;grid-template-columns:1fr 1fr;background:#102c26;border-top:1px solid #547069}
+.meters div {padding:12px 18px;color:#bcd3c5;font:11px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.meters div+div {border-left:1px solid #547069}
+.meters strong {display:block;text-transform:none;margin-top:5px;font:500 clamp(21px,2.4vw,35px)/1.05 var(--mono);color:#fff7e4;letter-spacing:-.055em}
+.meters div+div strong {color:var(--gold)}
+.schematic .figure-note {font-size:11px;padding-top:4px}
+.response {justify-content:space-between}
+.response .figure-note {border-top:1px solid var(--line)}
+#catalogue {margin-top:42px}
+.hero-action {margin:0 0 16px}
+.card strong::after {content:' ↗';font:16px var(--mono);color:var(--muted)}
+.plate {width:min(230px,100%);flex-shrink:0;transform:none}
+.contribute {display:inline-block;margin-top:16px}
+
+@media(max-width:760px){
+  .intro {padding:20px 0}
+  .intro-copy {display:block}
+  h1 {font-size:clamp(39px,10.8vw,64px);margin:5px 0}
+  .lede {font-size:14px;line-height:1.42;padding:0}
+  .bench-top {padding:9px 12px}
+  .recipe-heading {padding:13px 12px;position:relative}
+  .recipe-heading h3 {font-size:31px}
+  .recipe-heading .kicker {font-size:10px}
+  .share {justify-self:start}
+  #copy-link {padding:5px 9px}
+  .figures figcaption {padding:9px 14px}
+  .meters div {padding:9px 14px}
+  .meters strong {font-size:24px}
+  #schematic svg {max-height:206px}
+  .plate img {height:auto}
+}

@@ -46,6 +46,7 @@ function showRecipe(circuit) {
   byId('schematic').replaceChildren(schematicFor(circuit));
   const chart = responseFor(circuit);
   byId('response').replaceChildren(chart.svg);
+  byId('out-node').textContent = `Output · node ${output}`;
   const probe = byId('probe');
   probe.max = circuit.response.length - 1;
   probe.value = Math.floor(circuit.response.length / 2);
@@ -53,6 +54,7 @@ function showRecipe(circuit) {
     const [omega, ppm] = circuit.response[probe.valueAsNumber];
     const readout = `${frequencyLabel(omega)} · ${decimal.format(ppm / 1000000)} V/V`;
     byId('probe-value').value = readout;
+    byId('out-voltage').textContent = `${decimal.format(ppm / 1000000)} V`;
     probe.setAttribute('aria-valuetext', readout);
     chart.probe(probe.valueAsNumber);
   };
@@ -152,7 +154,7 @@ async function main() {
     }
     const cards = new Map();
     const data = new Map(collection.map(circuit => [keyFor(circuit), circuit]));
-    const featured = studies?.find(circuit => circuit.tier === 'showcase') ?? circuits.find(circuit => circuit.target.kind === 'low-pass') ?? collection[0];
+    const featured = circuits.find(circuit => circuit.target.kind === 'low-pass') ?? collection[0];
     const open = byId('open-bench');
     open.href = `#${keyFor(featured)}`;
     open.hidden = false;
@@ -197,7 +199,7 @@ async function main() {
       caption.append(node('small', measured.omega ? `At ${frequencyLabel(measured.omega)}` : 'DC gain'), node('b', gain));
       trace.append(caption);
       card.href = `#${keyFor(circuit)}`;
-      card.append(top, thumbnail(circuit.preview ?? `thumbs/${circuit.id}.svg`), title, trace, node('span', stats, 'card-stats'), node('span', maker(circuit), 'card-author'));
+      card.append(top, title, trace, node('span', stats, 'card-stats'), node('span', maker(circuit), 'card-author'));
       card.addEventListener('click', activate);
       cards.set(keyFor(circuit), card);
       item.append(card);

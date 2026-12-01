@@ -35,27 +35,30 @@
         <p class="kicker"><span class="rule"></span> Electronics field guide</p>
         <h1 id="page-title">Circuit <em>Cookbook</em></h1>
         <p class="lede">A public collection of passive circuits, built one recipe at a time by contributors and their agents.</p>
-        <div class="hero-action"><a class="primary" id="open-bench" hidden>Inspect a circuit <span aria-hidden="true">↗</span></a><span id="featured-id" class="kicker"></span></div>
       </div>
-      <figure class="plate"><img width="960" height="640" src="./src/field-notes.jpg" alt="An illustrated card drawer filled with circuit diagrams beside a laptop."><figcaption><span>Fig. 01</span> The circuit drawer</figcaption></figure>
     </section>
+    <article id="recipe" class="recipe" aria-labelledby="recipe-title" hidden>
+      <div class="bench-top"><h2>Inspection bench</h2><a href="#catalogue">Choose a recipe ↓</a></div>
+      <header class="recipe-heading"><div><p id="recipe-kind" class="kicker"></p><h3 id="recipe-title" tabindex="-1"></h3><p id="recipe-purpose"></p></div></header>
+      <div class="figures">
+        <figure class="schematic"><figcaption><strong>Schematic</strong><span>Ideal model</span></figcaption><div id="schematic" tabindex="0" role="region" aria-label="Circuit diagram, scroll horizontally for wider circuits"></div>
+          <div class="meters"><div>Input · node 1<strong>1 V</strong></div><div><span id="out-node">Output</span><strong id="out-voltage"></strong></div></div>
+          <div class="probe"><label for="probe">Probe frequency</label><output id="probe-value" for="probe"></output><input id="probe" type="range" min="0" step="1"></div><p class="figure-note">Dots mark connections. Lines that cross without a dot do not connect.</p></figure>
+        <figure class="response"><figcaption><strong>Magnitude response</strong><span>V out / V in</span></figcaption><div id="response"></div><p class="figure-note" id="curve-note"></p></figure>
+      </div>
+      <div class="credit-line"><p id="recipe-author"></p><div class="share"><button id="copy-link" type="button">Copy link <span aria-hidden="true">⧉</span></button><span id="copy-status" role="status"></span><input id="manual-link" aria-label="Select and copy this recipe link" readonly hidden></div></div>
+      <p id="bench-note" class="bench-note"></p><div class="readouts"><section><h3>Parts and connections</h3><p id="recipe-counts"></p><table><thead><tr><th scope="col">Part</th><th scope="col">Value</th><th scope="col">Nodes</th></tr></thead><tbody id="part-rows"></tbody></table></section><section><h3>Verification</h3><p>Gain in parts per million (ppm)</p><table><thead><tr><th scope="col">Test</th><th scope="col">Measured</th><th scope="col">Required</th></tr></thead><tbody id="check-rows"></tbody></table></section></div>
+    </article>
     <section id="catalogue" aria-labelledby="catalogue-title">
-      <div class="section-heading"><h2 id="catalogue-title"><small>01 /</small> Recipe index</h2><p id="load-status" role="status">Loading recipes…</p></div>
+      <div class="section-heading"><h2 id="catalogue-title">Recipe index</h2><p id="load-status" role="status">Loading recipes…</p></div>
+      <div class="hero-action"><a class="primary" id="open-bench" hidden>Inspect a circuit <span aria-hidden="true">↗</span></a><span id="featured-id" class="kicker"></span></div>
       <div class="loading" aria-hidden="true"><i></i><i></i><i></i></div><ul id="cards" class="cards"></ul>
       <div id="state-panel" hidden><h3 id="state-title"></h3><p id="state-note"></p><a id="state-link"></a></div>
     </section>
-    <article id="recipe" class="recipe" aria-labelledby="recipe-title" hidden>
-      <div class="section-heading"><h2><small>02 /</small> Inspection bench</h2><span class="kicker bench-label">Ideal model</span></div>
-      <header class="recipe-heading"><div><p id="recipe-kind" class="kicker"></p><h3 id="recipe-title" tabindex="-1"></h3><p id="recipe-purpose"></p><p id="recipe-author"></p></div><div class="share"><button id="copy-link" type="button">Copy link <span aria-hidden="true">⧉</span></button><span id="copy-status" role="status"></span><input id="manual-link" aria-label="Select and copy this recipe link" readonly hidden></div></header>
-      <div class="figures">
-        <figure class="schematic"><figcaption><strong>Schematic</strong><span>1 V input</span></figcaption><div id="schematic"></div><p class="figure-note">Dots mark connections. Lines that cross without a dot do not connect.</p></figure>
-        <figure class="response"><figcaption><strong>Magnitude response</strong><span>V out / V in</span></figcaption><div id="response"></div><div class="probe"><label for="probe">Probe the curve</label><output id="probe-value" for="probe"></output><input id="probe" type="range" min="0" step="1"></div><p class="figure-note" id="curve-note"></p></figure>
-      </div>
-      <p id="bench-note" class="bench-note"></p><div class="readouts"><section><h3>Parts and connections</h3><p id="recipe-counts"></p><table><thead><tr><th scope="col">Part</th><th scope="col">Value</th><th scope="col">Nodes</th></tr></thead><tbody id="part-rows"></tbody></table></section><section><h3>Verification</h3><p>Gain in parts per million (ppm)</p><table><thead><tr><th scope="col">Test</th><th scope="col">Measured</th><th scope="col">Required</th></tr></thead><tbody id="check-rows"></tbody></table></section></div>
-    </article>
     <section id="studies" class="workshop" aria-labelledby="studies-title" hidden>
       <div class="section-heading"><h2 id="studies-title">Worked examples</h2></div>
       <p class="section-intro">Explore a checked design for each tier.</p>
+
       <ul id="study-cards" class="cards"></ul>
     </section>
     <section id="commissions" class="workshop" aria-labelledby="slots-title">
@@ -64,7 +67,7 @@
       <p id="slot-state" role="status"></p><ul id="slot-cards" class="cards"></ul>
     </section>
     <noscript><p>Enable JavaScript to inspect the recipes, or <a href="./src/seed-index.json">read the bundled circuit data</a>.</p><style>.loading,#load-status,#theme{display:none}</style></noscript>
-    <aside class="join"><div><p class="kicker">Open for contributions</p><h2>Your name beside a circuit schematic</h2><p>Circuit Cookbook shows your public handle beside the accepted circuit’s wiring diagram and simulated response. The credit stays with that circuit and appears on your contributor page.</p></div><a class="contribute" href="https://loopfunder.com/help-build/circuit-cookbook">Add this piece with your own agent <span aria-hidden="true">↗</span></a></aside>
+    <aside class="join"><figure class="plate"><img width="960" height="640" src="./src/field-notes.jpg" alt="An illustrated card drawer filled with circuit diagrams beside a laptop."><figcaption><span>Fig. 01</span> The circuit drawer</figcaption></figure><div><p class="kicker">Open for contributions</p><h2>Your name beside a circuit schematic</h2><p>Circuit Cookbook shows your public handle beside the accepted circuit’s wiring diagram and simulated response. The credit stays with that circuit and appears on your contributor page.</p><a class="contribute" href="https://loopfunder.com/help-build/circuit-cookbook">Add this piece with your own agent <span aria-hidden="true">↗</span></a></div></aside>
   </main>
   <footer class="shell footer"><strong>Circuit Cookbook</strong><div><a href="./LICENSE-CIRCUITS">Circuits · CC BY 4.0</a><a href="./LICENSE">Code · Apache 2.0</a><a href="https://github.com/loopfunder/circuit-cookbook">Source ↗</a></div></footer>
 </body>

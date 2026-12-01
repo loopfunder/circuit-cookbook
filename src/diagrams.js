@@ -42,10 +42,11 @@ const symbols = {
 export function schematicFor(circuit) {
   const { parts, output, stats, title } = circuit;
   const nodes = Array.from({ length: stats.nodes - 1 }, (_, i) => i + 1).concat(0);
-  const width = Math.max(420, 131 + parts.length * 66);
+  const width = Math.max(315, 101 + parts.length * 48);
   const height = 94 + (nodes.length - 1) * 45;
   const right = width - 63;
   const svg = image(width, height, `Schematic of ${title}. Input is node 1, ground is node 0, and output is node ${output}. Full connections are given in the parts table.`);
+  svg.style.minWidth = `${width}px`;
   const y = (node) => 48 + nodes.indexOf(node) * 45;
   const names = partNames(parts);
   for (const node of nodes) {

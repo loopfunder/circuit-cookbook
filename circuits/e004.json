@@ -1,0 +1,11 @@
+{
+  "id": "e004",
+  "title": "Millivolt Bench Tap",
+  "purpose": "Make a roughly 91 millivolt test signal from 1 volt. The 30 kilohm total draws about 34 microamps; use a high-impedance meter so it does not load the tap.",
+  "output": 2,
+  "parts": [
+    { "type": "V", "a": 1, "b": 0 },
+    { "type": "R", "a": 1, "b": 2, "value": 27000 },
+    { "type": "R", "a": 2, "b": 0, "value": 2700 }
+  ]
+}

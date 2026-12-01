@@ -1,0 +1,16 @@
+{
+  "id": "e030",
+  "title": "Crossfeed Sweep Smoother",
+  "purpose": "Feed the slow part of a sweep to a high impedance monitor. A resistor links the first and last taps around the middle section, while three capacitor returns reduce faster ripple.",
+  "output": 4,
+  "parts": [
+    { "type": "V", "a": 1, "b": 0 },
+    { "type": "R", "a": 1, "b": 2, "value": 1000 },
+    { "type": "R", "a": 2, "b": 3, "value": 4700 },
+    { "type": "R", "a": 3, "b": 4, "value": 10000 },
+    { "type": "R", "a": 2, "b": 4, "value": 47000 },
+    { "type": "C", "a": 2, "b": 0, "value": 220 },
+    { "type": "C", "a": 3, "b": 0, "value": 56 },
+    { "type": "C", "a": 4, "b": 0, "value": 33 }
+  ]
+}

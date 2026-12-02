@@ -9,10 +9,8 @@ export function planReplay(pieces, history) {
   function add(row, remove, time) {
     steps.push({row, remove, time, date:remove ? row.removed_at : row.accepted_at});
   }
-  for (const row of rows) {
-    add(row, false, Date.parse(row.accepted_at));
-    if (Number.isFinite(Date.parse(row.removed_at))) add(row, true, Date.parse(row.removed_at));
-  }
+  // A removed piece never appears in the public replay; a refill arrives as its own placement.
+  for (const row of rows) if (!row.removed_at) add(row, false, Date.parse(row.accepted_at));
   for (const c of pieces) if (!current.has(c.id))
     add({item_id:c.id, title:c.title, handle:c.author, fromGit:true}, false, retired.has(c.id) ? Infinity : -Infinity);
   steps.sort((a,b) => a.time - b.time || a.row.item_id.localeCompare(b.row.item_id));
@@ -51,7 +49,7 @@ export function mountReplay({pieces, render, mode, reduced}) {
     scrub.value = String(next);
     const frame = plan.frame(next), step = frame.step;
     const credit = handle(step?.row.handle, !step?.row.fromGit);
-    const caption = step ? step.row.item_id.toUpperCase() + (step.remove ? ' removed' : ' placed' + (credit ? ' by ' + credit : '')) : 'Before the first placement';
+    const caption = step ? step.row.item_id.toUpperCase() + ' placed' + (credit ? ' by ' + credit : '') : 'Before the first placement';
     const when = step?.date ? date.format(new Date(step.date)) + ' UTC' : step ? 'Date unrecorded' : '';
     const count = frame.circuits.length + frame.outlines.length;
     const description = [count + (count === 1 ? ' circuit' : ' circuits'), when, caption].filter(Boolean).join(' · ');

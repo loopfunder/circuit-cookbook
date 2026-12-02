@@ -55,14 +55,17 @@ test('recorded removal and replacement reconcile with Pages in either request or
   }
 });
 
-test('timeline is ordered by installation and removal, then ends at precisely the published inventory', () => {
+test('timeline is ordered by installation, leaves removed pieces out, then ends at precisely the published inventory', () => {
   const seed = {id:'e001'}, pieces = [seed,circuit];
   const plan = planReplay(pieces,{items:[...timeline.items].reverse()});
+  assert.equal(plan.length,4);
   assert.deepEqual(plan.frame(0).circuits,[]);
   assert.deepEqual(plan.frame(1).circuits,[seed]);
-  assert.equal(plan.frame(2).outlines[0].handle,'~pilot-builder');
-  assert.deepEqual(plan.frame(3).outlines,[]);
-  assert.deepEqual(plan.frame(4).circuits,[seed,circuit]);
+  assert.deepEqual(plan.frame(2).circuits,[seed,circuit]);
+  for (let i = 0; i <= plan.length; i++) {
+    assert.ok(plan.frame(i).outlines.every(row => row.handle !== '~pilot-builder'));
+    assert.ok(!plan.frame(i).step?.remove);
+  }
   assert.deepEqual(plan.frame(plan.length).circuits,pieces);
   assert.deepEqual(plan.frame(plan.length).outlines,[]);
   const fallback = planReplay(pieces,null);

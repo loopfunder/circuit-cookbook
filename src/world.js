@@ -1,3 +1,4 @@
+import { validBoard } from './count-line.js';
 // The desk supplies lifecycle metadata. Only the Pages index supplies a recipe.
 export const project = 'circuit-cookbook';
 export const claimUrl = id => 'https://loopfunder.com/help-build/' + project + '?claim=' + encodeURIComponent(id);
@@ -103,6 +104,7 @@ export class Drawer {
     });
   }
   availability(reply) {
+    if (validBoard(reply, project)) this.boardRead = reply;
     this.board = reply?.project?.slug === project && reply.project.state === 'open' && Array.isArray(reply.items)
       ? new Map(reply.items.filter(row => validId(row?.item_id)).map(row => [row.item_id,row])) : null;
   }

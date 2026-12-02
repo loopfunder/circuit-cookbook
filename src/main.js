@@ -1,3 +1,5 @@
+import { countLine, validBoard } from './count-line.js';
+import { COUNT_WORDS, PROJECT, SEED_IDS } from './count-words.js';
 import { partNames, responseFor, schematicFor, sparklineFor, valueLabel } from './diagrams.js';
 
 import { Drawer, claimUrl, handle, marker, placed, readIndex, relativeTime, watchDrawer } from './world.js';
@@ -268,8 +270,7 @@ function mountDrawer() {
     lines.push(...arrivals.slice(0,5));
     const updates = lines.filter(line => announcements.get(line.id) !== line.text).map(line => line.text);
     const next = new Map(lines.map(line => [line.id,line.text]));
-    for (const [id] of announcements) if (!next.has(id) && slots.some(s => s.id === id))
-      updates.push(id.toUpperCase() + (drawer.failures ? ' · Live status unavailable' : ' · Slot reopened'));
+    // Removals and reopened slots are not announced: a removed piece simply leaves the list.
     if (updates.length) byId('announcement').textContent = updates.join('. ');
     announcements = next;
     const messages = lines.map(line => ({id:line.id, text:line.text + ' · ' + relativeTime(line.at)}));
@@ -297,6 +298,10 @@ function mountDrawer() {
     byId('state-panel').hidden = true;
     if (!collection.length && !replaying)
       showState('An empty drawer', 'The first checked circuit will appear here.', 'Browse recipe slots', '#commissions');
+    if (!replaying) {
+      const line = countLine(live.map(c => c.id), drawer.boardRead, COUNT_WORDS, SEED_IDS, PROJECT).text;
+      if (byId('count-line').textContent !== line) byId('count-line').textContent = line;
+    }
     const count = circuits.length + outlines.length;
     const label = count + (count === 1 ? ' circuit' : ' circuits');
     if (byId('load-status').textContent !== label) byId('load-status').textContent = label;

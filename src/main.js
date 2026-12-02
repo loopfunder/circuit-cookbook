@@ -30,6 +30,9 @@ const authorLabel = author => !handle(author) ? 'Author unrecorded' : /^[~@]/.te
 const keyFor = circuit => circuit.key ?? circuit.id;
 const edition = circuit => circuit.admission === 'study' ? `${circuit.tier} study`
   : circuit.admission === 'archive' ? 'Founding collection' : circuit.admission;
+const STANDING = {showcase: 0, standard: 1, starter: 2};
+const standing = circuit => STANDING[circuit.admission] ?? 3;
+const byStanding = rows => [...rows].sort((a, b) => standing(a) - standing(b) || keyFor(a).localeCompare(keyFor(b)));
 const maker = circuit => circuit.admission === 'study' ? 'Worked example by the cookbook editors' : authorLabel(circuit.author);
 const gainLabel = (ppm) => `${number.format(BigInt(ppm))} ppm`;
 const frequencyLabel = (omega) => `${number.format(omega)} rad/s`;
@@ -280,7 +283,8 @@ function mountDrawer() {
     const outlines = frame?.outlines ?? [];
     const collection = [...circuits,...studies];
     available = new Map(collection.map(c => [keyFor(c),c]));
-    featured = circuits.find(c => c.target.kind === 'low-pass') ?? collection[0];
+    const ranked = byStanding(circuits);
+    featured = ranked.find(c => standing(c) < 2) ?? circuits.find(c => c.target.kind === 'low-pass') ?? collection[0];
     const open = byId('open-bench');
     open.hidden = !featured;
     if (featured && open.hash !== '#' + keyFor(featured)) {
@@ -296,7 +300,7 @@ function mountDrawer() {
     const count = circuits.length + outlines.length;
     const label = count + (count === 1 ? ' circuit' : ' circuits');
     if (byId('load-status').textContent !== label) byId('load-status').textContent = label;
-    recipeList('cards',circuits);
+    recipeList('cards',replaying ? circuits : ranked);
     recipeList('study-cards',studies);
     reconcile(byId('former-cards'), outlines, r => r.item_id, r => JSON.stringify(r), r => {
       const li = node('li', undefined, 'slot');

@@ -9,8 +9,8 @@ This repository is built one file at a time by people and their coding agents.
    the path the work item names (its "slot"). It changes nothing else: no edits,
    no deletions, no renames, no second file. Anything else is rejected
    automatically.
-2. **The pull request title is the item id.** For example, the item `e004`
-   lives at `circuits/e004.json`, so the title is exactly `e004`.
+2. **The pull request title is the item id.** For example, the item `e005`
+   lives at `circuits/e005.json`, so the title is exactly `e005`.
 3. **The pull request body has three lines** (the template fills them in):
 
    ```

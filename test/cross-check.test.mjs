@@ -163,7 +163,8 @@ test('800 generated exact judgements agree with an independent determinant-and-p
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return (seed >>> 13) % max;
   };
-  const p = (type, a, b) => part(type, a, b, standard[type][next(standard[type].length)]);
+  const kit = {...standard, R:[68,150,330,680,68000,330000,680000]};
+  const p = (type, a, b) => part(type, a, b, kit[type][next(kit[type].length)]);
   let accepted = 0;
   for (let i = 0; i < 800; i++) {
     const kind = i % 8;
@@ -180,6 +181,7 @@ test('800 generated exact judgements agree with an independent determinant-and-p
     const data = circuit(...shapes[kind]());
     const spec = kind <= 2 ? divider(100000 + 100000 * next(4), 500000 + 100000 * next(5))
       : filter(400000 + 50000 * next(12), 10000 + 30000 * next(12));
+    spec.allowed = {...spec.allowed, R:kit.R};
     if (kind === 4 || kind === 7) {
       spec.target.kind = 'high-pass';
       [spec.target.pass_omega, spec.target.stop_omega] = [spec.target.stop_omega, spec.target.pass_omega];
@@ -241,11 +243,12 @@ test('exact AC comparison honors a Pythagorean magnitude at the pass and stop bo
 
 test('all 24 permutations at the maximum node count produce the same graph key', () => {
   const original = {
-    ...circuit(part('R', 1, 2, 470), part('R', 2, 3, 1000), part('R', 3, 4, 2200),
+    ...circuit(part('R', 1, 2, 680), part('R', 2, 3, 1000), part('R', 3, 4, 2200),
       part('R', 4, 5, 10000), part('R', 5, 6, 10000), part('C', 3, 0, 100), part('C', 6, 0, 10)),
     output: 6,
   };
   const spec = filter(750000, 10000);
+  spec.allowed = {...standard, R:[...standard.R,680]};
   const text = JSON.stringify(original);
   const limit = text + ' '.repeat(4096 - Buffer.byteLength(text));
   assert.equal(check(limit, spec).ok, true);

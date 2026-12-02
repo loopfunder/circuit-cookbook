@@ -60,7 +60,7 @@ export function circuitPlate(circuit) {
   return plate(id,`${parts.length} PARTS`,title,drawing.join(''));
 }
 
-export function slotPlate({item_id:id, detail, spec:{target:t}}) {
+export function slotPlate({item_id:id, detail, spec:{target:t, allowed}}) {
   const divider = t.kind === 'divider';
   const description = divider ? `DC gain ${t.min_ppm} to ${t.max_ppm} ppm`
     : `${t.kind}, at least ${t.pass_min_ppm} ppm at ${t.pass_omega} rad/s and at most ${t.stop_max_ppm} ppm at ${t.stop_omega} rad/s`;
@@ -79,6 +79,13 @@ export function slotPlate({item_id:id, detail, spec:{target:t}}) {
     const d = `M18 ${a[1]}H${a[0]}C${center} ${a[1]} ${center} ${b[1]} ${b[0]} ${b[1]}H185`;
     // Illustrative interpolation only. The dots are the two exact requirements.
     drawing.push(path(d,cream,1.8,'stroke-dasharray="4 3"'));
+    // Single-family filter briefs share some probe pairs. Draw the required
+    // reactive element in the header so the two component kits are visible.
+    if (allowed && Boolean(allowed.C.length) !== Boolean(allowed.L.length)) {
+      const type = allowed.C.length ? 'C' : 'L';
+      drawing.push(`<g transform="translate(97 12) rotate(90)"><title>${type === 'C' ? 'Capacitor' : 'Inductor'}</title>`,
+        path('M0 -11v6M0 5v6',gold),path(symbols[type],gold),'</g>');
+    }
     for (const [px,py] of [a,b]) drawing.push(path(`M${px} 107V${py}`,green,0.7),dot(px,py,3.3,gold));
     drawing.push(label(101,125,`${Math.min(t.pass_omega,t.stop_omega)} / ${Math.max(t.pass_omega,t.stop_omega)} rad/s`,11,cream,'middle'));
   }

@@ -2,17 +2,29 @@
 export const project = 'circuit-cookbook';
 export const claimUrl = id => 'https://loopfunder.com/help-build/' + project + '?claim=' + encodeURIComponent(id);
 export const validId = id => typeof id === 'string' && /^e[0-9]{3}$/.test(id);
-export const handle = value => typeof value === 'string' && /^[~@]?[a-z0-9][a-z0-9-]{0,38}$/i.test(value) && value !== 'unknown'
-  ? (/^[~@]/.test(value) ? value : '@' + value) : '';
-export const placed = author => handle(author) ? 'Placed by ' + handle(author) : 'Placed · builder unrecorded';
+export const handle = (value, verified = false) => typeof value === 'string' && /^[~@]?[a-z0-9][a-z0-9-]{0,38}$/i.test(value) && value !== 'unknown'
+  ? (verified && !/^[~@]/.test(value) ? '@' + value : value) : '';
+export function placed(author, verified = false) {
+  const name = handle(author, verified);
+  if (!name) return 'Placed · builder unrecorded';
+  return !verified && !/^[~@]/.test(name) ? 'Git author · ' + name : 'Placed by ' + name;
+}
 const states = new Set(['claimed', 'submitted', 'checked', 'agreeing']);
 
 export function marker(row) {
   if (!row) return '';
+  if (row.state === 'unconfirmed') return 'Desk availability unconfirmed';
+  if (row.state === 'study') return 'Circuit study · no open desk ticket';
   const builder = handle(row.handle);
   if (row.state === 'claimed') return 'Claimed' + (builder ? ' by ' + builder : '');
   if (row.state === 'accepted') return 'Accepted · awaiting published recipe';
   return 'Being checked · ' + row.state + (builder ? ' · ' + builder : '');
+}
+
+function briefKey(detail) {
+  if (!detail) return '';
+  return JSON.stringify([detail.tier,detail.summary,detail.preview,detail.needs,
+    detail.effort?.minutes,detail.effort?.model,detail.effort?.why]);
 }
 
 export function relativeTime(at, now = Date.now()) {
@@ -33,6 +45,7 @@ export class Drawer {
   removed = new Map();
   observed = new Map();
   briefs = new Map();
+  board = null;
   failures = 0;
   retryAt = 0;
 
@@ -89,8 +102,29 @@ export class Drawer {
       return handle(c.author) && handle(c.author) === handle(arrival.handle) && handle(c.author) !== handle(withdrawal.event.handle);
     });
   }
+  availability(reply) {
+    this.board = reply?.project?.slug === project && reply.project.state === 'open' && Array.isArray(reply.items)
+      ? new Map(reply.items.filter(row => validId(row?.item_id)).map(row => [row.item_id,row])) : null;
+  }
+
+  credit(id) {
+    return this.board?.get(id)?.by || this.accepted.get(id)?.handle;
+  }
+
   status(id) {
-    return this.live.get(id) ?? (this.accepted.has(id) ? { ...this.accepted.get(id), state:'accepted' } : null);
+    if (this.live.has(id)) return this.live.get(id);
+    if (this.accepted.has(id)) return {...this.accepted.get(id),state:'accepted'};
+    const slot = this.briefs.get(id);
+    if (!slot) return null;
+    if (!this.board) return {state:'unconfirmed'};
+    const row = this.board.get(id);
+    if (!row) return {state:'study'};
+    if (row.state === 'taken' || row.live_agents > 0) return {state:'claimed'};
+    if (row.state === 'merged') return {state:'accepted'};
+    if (['review','submitted'].includes(row.state)) return {state:'submitted'};
+    if (row.state !== 'open' || row.live_agents !== 0 || row.slot_path !== 'circuits/' + id + '.json' ||
+        row.title !== slot.title || briefKey(row.detail) !== briefKey(slot.detail)) return {state:'unconfirmed'};
+    return null;
   }
 }
 
@@ -127,9 +161,11 @@ export async function refresh(drawer, signal, update, get = fetch, now = Date.no
     readIndex(bounded, get, !drawer.index || drawer.index.seedPreview).then(index => {
       if (!signal.aborted) { drawer.publish(index, now); update(); }
     }).catch(() => {}),
-    now >= drawer.retryAt && json(deskUrl('activity', drawer.cursor), bounded, get).then(page => {
+    now >= drawer.retryAt && Promise.all([json(deskUrl('activity', drawer.cursor), bounded, get),
+      json(deskUrl('board'), bounded, get)]).then(([page,board]) => {
       if (signal.aborted) return;
       drawer.activity(page);
+      drawer.availability(board);
       drawer.failures = drawer.retryAt = 0;
       update();
     }).catch(() => {
@@ -137,6 +173,7 @@ export async function refresh(drawer, signal, update, get = fetch, now = Date.no
       drawer.failures++;
       drawer.retryAt = now + Math.min(240000, 15000 * 2 ** Math.min(4, drawer.failures));
       drawer.live.clear();
+      drawer.availability(null);
       update();
     }),
   ]);
@@ -153,6 +190,6 @@ export function watchDrawer(drawer, update) {
   };
   return enabled => {
     if (enabled && !timer) { timer = setInterval(poll, 15000); poll(); }
-    if (!enabled) { clearInterval(timer); timer = null; request?.abort(); request = null; }
+    if (!enabled) { clearInterval(timer); timer = null; request?.abort(); request = null; drawer.availability(null); update(); }
   };
 }

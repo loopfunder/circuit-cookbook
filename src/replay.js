@@ -14,7 +14,7 @@ export function planReplay(pieces, history) {
     if (Number.isFinite(Date.parse(row.removed_at))) add(row, true, Date.parse(row.removed_at));
   }
   for (const c of pieces) if (!current.has(c.id))
-    add({item_id:c.id, title:c.title, handle:c.author}, false, retired.has(c.id) ? Infinity : -Infinity);
+    add({item_id:c.id, title:c.title, handle:c.author, fromGit:true}, false, retired.has(c.id) ? Infinity : -Infinity);
   steps.sort((a,b) => a.time - b.time || a.row.item_id.localeCompare(b.row.item_id));
   return {
     length:steps.length, duration:Math.min(40000, steps.length * 250),
@@ -50,7 +50,7 @@ export function mountReplay({pieces, render, mode, reduced}) {
     position = next;
     scrub.value = String(next);
     const frame = plan.frame(next), step = frame.step;
-    const credit = handle(step?.row.handle);
+    const credit = handle(step?.row.handle, !step?.row.fromGit);
     const caption = step ? step.row.item_id.toUpperCase() + (step.remove ? ' removed' : ' placed' + (credit ? ' by ' + credit : '')) : 'Before the first placement';
     const when = step?.date ? date.format(new Date(step.date)) + ' UTC' : step ? 'Date unrecorded' : '';
     const count = frame.circuits.length + frame.outlines.length;

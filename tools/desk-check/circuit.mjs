@@ -8,12 +8,17 @@ import { parseStrictJson } from './lib/strict-json.mjs';
 import { decodeUtf8, finish, readBounded, summary } from './lib/common.mjs';
 import { compareGain, exactArithmetic, gainPpm, isZero, solveNetwork } from './lib/network.mjs';
 
+import { cornerBand, cornerGrid } from './lib/corner.mjs';
 import { circuitDistance, circuitMeasures } from './lib/quality.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const stage = 'circuit';
 export const LIMITS = Object.freeze({ maxBytes: 4096, maxParts: 8, maxNode: 6, maxOmega: 1000000000 });
 export const IDS = Object.freeze(Array.from({ length: 33 }, (_, i) => `e${String(i + 1).padStart(3, '0')}`));
+export const SLOT_IDS = Object.freeze(Array.from({ length: 241 }, (_, i) => `e${String(i + 1).padStart(3, '0')}`));
+const slotFiles = new Set(SLOT_IDS.map(id => id + '.json'));
+// Only the bounded base reader associates an extension spec with a slot.
+const commissionIds = new WeakMap();
 const baseValues = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
 const series = (min, max) => [1, ...[1, 10, 100, 1000, 10000, 100000]
   .flatMap((factor) => baseValues.map((value) => value * factor))]
@@ -28,6 +33,13 @@ const types = Object.keys(VALUES);
 const integer = (v, min, max) => Number.isSafeInteger(v) && v >= min && v <= max;
 const exactKeys = (o, keys) => o !== null && typeof o === 'object' && !Array.isArray(o)
   && Object.keys(o).length === keys.length && keys.every((key) => Object.hasOwn(o, key));
+// Fingerprints of public worked netlists at outputs that fulfill other original briefs.
+const workedExamples = new Set([
+  "0e1bf39ea05dc6cbad2183b230cb8d6c2711f9db5f4fd002a1bf11210ef74d21",
+  "8a3a4002f563223372cb5d42cd652ba203d98355fa917bd03018b4a29f66a209",
+  "6be578d9519484fe26358ae230e4807a267f081c7cae9ac5420992452615a2d9",
+  "b2b9b72e230608496660374064af473aea9d40979190c4c14ce477e5b7db83c3"
+]);
 const one = 1000000;
 const fail = (message) => { throw new Error(message); };
 
@@ -60,8 +72,13 @@ function validateSpec(spec) {
     }
     return;
   }
+  const filterKeys = ['kind', 'pass_omega', 'pass_min_ppm', 'stop_omega', 'stop_max_ppm'];
+  if (t && Object.hasOwn(t, 'corner_low')) {
+    if (!cornerGrid.slice(0,-1).includes(t.corner_low)) fail('invalid reference corner band');
+    filterKeys.push('corner_low');
+  }
   if (!['low-pass', 'high-pass'].includes(t?.kind)
-    || !exactKeys(t, ['kind', 'pass_omega', 'pass_min_ppm', 'stop_omega', 'stop_max_ppm'])
+    || !exactKeys(t, filterKeys)
     || !integer(t.pass_omega, 1, LIMITS.maxOmega) || !integer(t.stop_omega, 1, LIMITS.maxOmega)
     || !integer(t.pass_min_ppm, 1, one) || !integer(t.stop_max_ppm, 0, t.pass_min_ppm - 1)
     || (t.kind === 'low-pass' ? t.pass_omega >= t.stop_omega : t.pass_omega <= t.stop_omega)
@@ -77,13 +94,14 @@ function readText(bytes) {
 }
 
 export function loadSpec(dir, id) {
-  if (!IDS.includes(id)) fail('item id must be e001 through e033');
+  if (!SLOT_IDS.includes(id)) fail('item id must be e001 through e241');
   const filename = `${id}.json`;
   try {
     const item = parseStrictJson(readText(readBounded(join(dir, filename), LIMITS.maxBytes)), { maxDepth: 5, integerOnly: true });
     if (item?.item_id !== id || item.slot_path !== `circuits/${filename}`) fail('item id or slot_path does not match');
     validateSpec(item.spec);
     if (!item.spec.quality) fail('item spec needs quality minimums');
+    commissionIds.set(item.spec, id);
     return item.spec;
   } catch (error) {
     if (error.code === 'ENOENT') fail(`missing base item desk/items/${filename}`);
@@ -108,7 +126,10 @@ export function parseCircuitData(text, expectedId, spec) {
   if (!exactKeys(data, ['id', 'title', 'purpose', 'output', 'parts'])) {
     fail('circuit must have the exact fields id, title, purpose, output and parts');
   }
-  if (!IDS.includes(data.id) || data.id !== expectedId) fail('id must equal the slot id from the filename');
+  const commissionedId = commissionIds.get(spec);
+  if (data.id !== expectedId || (commissionedId === undefined ? !IDS.includes(data.id) : commissionedId !== data.id)) {
+    fail('id must equal the commissioned slot id from the filename');
+  }
   plainText(data, 'title', 60);
   plainText(data, 'purpose', 200);
   if (!integer(data.output, 2, LIMITS.maxNode)) fail('output must be an internal node from 2 to 6');
@@ -215,20 +236,22 @@ export function canonicalKey(data) {
 export function loadExistingKeys(dir, { skipName, specsDir } = {}) {
   if (!lstatSync(dir).isDirectory()) fail('the base circuit directory is missing or invalid');
   const result = [];
-  for (const id of IDS) {
+  for (const id of SLOT_IDS) {
     const name = `${id}.json`;
     if (name === skipName) continue;
     try {
-      const text = readText(readBounded(join(dir, name), LIMITS.maxBytes));
-      const key = canonicalKey(parseCircuitData(text, id));
+      const path = join(dir, name);
+      if (!lstatSync(path, {throwIfNoEntry:false})) continue;
+      const text = readText(readBounded(path, LIMITS.maxBytes));
+      const baseSpec = specsDir ? loadSpec(specsDir, id) : undefined;
+      const key = canonicalKey(parseCircuitData(text, id, IDS.includes(id) ? undefined : baseSpec));
       let distance = 0;
       if (specsDir) {
-        const peer = publicationSpec(loadSpec(specsDir, id), text, id, dirname(specsDir));
+        const peer = publicationSpec(baseSpec, text, id, dirname(specsDir));
         distance = peer.quality?.distance ?? 0;
       }
       result.push({ name, key, distance });
     } catch (error) {
-      if (error.code === 'ENOENT' && error.path === join(dir, name)) continue;
       fail(`could not verify base circuit circuits/${name}: ${error.message}`);
     }
   }
@@ -258,8 +281,20 @@ export function checkCircuit(text, { expectedId, spec, existing = [], arithmetic
       if (compareGain(stop, t.stop_max_ppm) > 0) fail(`stopband at ${t.stop_omega} rad/s needs at most ${t.stop_max_ppm} ppm gain; measured ${gainPpm(stop)} ppm rounded down`);
       stats.measurements.push({ omega: t.pass_omega, ppm: gainPpm(pass) }, { omega: t.stop_omega, ppm: gainPpm(stop) });
     }
+    if (t.corner_low !== undefined) {
+      if (cornerBand(data, t.kind, math) !== t.corner_low)
+        fail(`the reference corner must lie in the specified band beginning at ${t.corner_low} rad/s`);
+      stats.corner = {low:t.corner_low, high:cornerGrid[cornerGrid.indexOf(t.corner_low) + 1]};
+    }
     checkRelevance(data, spec, math);
-    if (existing.length > IDS.length) fail('too large to verify: existing circuit limit exceeded');
+    if (existing.length > IDS.length) {
+      if (existing.length > SLOT_IDS.length) fail('too large to verify: existing circuit limit exceeded');
+      // The larger budget is for distinct, named members of the bounded catalog.
+      const names = new Set(existing.map(peer => peer.name));
+      if (names.size !== existing.length || existing.some(peer => !slotFiles.has(peer.name) || !peer.key)) {
+        fail('too large to verify: expected distinct base circuits');
+      }
+    }
     const key = canonicalKey(data);
     const copy = existing.find((entry) => entry.key === key);
     if (copy) fail(`this is the same circuit as circuits/${copy.name} after node relabelling; design an original circuit`);
@@ -274,6 +309,22 @@ export function checkCircuit(text, { expectedId, spec, existing = [], arithmetic
         const distance = circuitDistance(key, peer.key);
         const minimum = Math.max(spec.quality.distance, peer.distance ?? 0);
         if (distance < minimum) fail(`distance ${distance.toFixed(2)} from circuits/${peer.name}, this slot needs at least ${minimum} out of 100; change the wiring or several component proportions`);
+      }
+    }
+    if (commissionIds.has(spec) && !IDS.slice(0, 3).includes(expectedId)) {
+      if (workedExamples.has(createHash('sha256').update(key).digest('hex')))
+        fail('this wiring and output reproduce a published worked example; submit your own design');
+      // Teaching editions are public worked examples. Keep them on their own shelf.
+      for (const studyId of IDS.slice(0, 3)) {
+        const bytes = readBounded(join(root, 'docs/seeds', studyId + '.json'), LIMITS.maxBytes);
+        const study = parseCircuitData(readText(bytes), studyId);
+        const taps = new Set(study.parts.flatMap(part => [part.a, part.b]).filter(node => node >= 2));
+        for (const output of taps) {
+          const studyKey = canonicalKey({...study, output});
+          if (circuitDistance(key, studyKey) < spec.quality.distance) {
+            fail(`too close to study-${studyId}, this slot needs at least ${spec.quality.distance} out of 100`);
+          }
+        }
       }
     }
     return { ok: true, data, stats, errors: [] };
@@ -328,10 +379,11 @@ function main() {
       receipt = parseStrictJson(readText(readBounded(values.gate, LIMITS.maxBytes)));
       if (!['remove', 'add'].includes(receipt?.kind)) fail('gate.json has an unknown kind');
       itemId = receipt.item_id;
-      if (!IDS.includes(itemId) || receipt.path !== `circuits/${itemId}.json`) {
+      if (!SLOT_IDS.includes(itemId) || receipt.path !== `circuits/${itemId}.json`) {
         fail('gate.json has a missing or invalid path or item id');
       }
       if (receipt.kind === 'remove') {
+        loadSpec(values.specs ?? join(root, 'desk', 'items'), itemId);
         const message = `removal of ${receipt.path} by the desk`;
         summary(`### desk-check: ${message} accepted`);
         process.exitCode = finish(out, { stage, kind: 'remove', accepted: true, item_id: itemId, summary: message });

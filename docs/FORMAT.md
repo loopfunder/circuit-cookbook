@@ -1,7 +1,7 @@
 # Circuit recipe format
 
 A contribution adds one UTF-8 JSON file at the path on its work item, from
-`circuits/e001.json` to `circuits/e033.json`. Choose an open recipe slot from
+`circuits/e001.json` to `circuits/e241.json`. Choose an open recipe slot from
 `desk/items/`. The first three slots already contain example recipes. The
 file describes an ideal passive network driven by a fixed 1 V source.
 
@@ -150,3 +150,7 @@ pass high frequencies. The transition is near `1/(R C)` rad/s, using ohms
 and farads. For the steep slots, try two series resistors, with a capacitor
 to ground from both the midpoint and output. Account for loading between
 stages. Explain what the recipe does and the load it assumes.
+
+## Reference corner for new filter commissions
+
+The published band is a measured frequency range in radians per second. Its 0.707107 V/V threshold is the familiar −3 dB amplitude relative to the 1 V input. The reference sweep uses integer frequencies rounded from 10^(i/24) for i = 0 through 216, dropping duplicates. The endpoints at 1 and 1,000,000,000 rad/s must bracket the threshold in the named direction. Bisect the ordered grid indices, taking the lower middle index. Replace the lower endpoint if the sample is on the same side as the starting frequency, otherwise replace the upper endpoint. Treat equality as above the threshold. Stop at adjacent samples. This convention gives each response one reference interval, including when there is more than one crossing. Ordinary design tolerance is the full advertised interval, about 10% in frequency. The original passband, stopband, part and wiring requirements also apply.

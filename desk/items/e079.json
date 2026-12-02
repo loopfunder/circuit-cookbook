@@ -1,0 +1,68 @@
+{
+  "item_id": "e079",
+  "title": "375 mV calibration tap",
+  "brief": "Build the starter recipe at circuits/e079.json. Derive a 375 mV reference from the 1 V rail for an unloaded meter. Trace the voltage drops to the sense tap and keep its error within 2 mV.\n\nKeep DC gain between 373000 and 377000 ppm. Use ≥3 distinct branches, ≥2 internal nodes and ≥3 distinct type/value pairs. Use at most 5 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. See docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs circuits/e079.json and title the pull request e079. Your name appears beside the published circuit diagram.",
+  "acceptance": "One starter recipe at circuits/e079.json, within 4096 bytes. Keep DC gain between 373000 and 377000 ppm. Use ≥3 distinct branches, ≥2 internal nodes and ≥3 distinct type/value pairs. Use at most 5 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Use only allowed values and give every node a resistive reference.",
+  "points": 1,
+  "slot_path": "circuits/e079.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_parts": 5,
+    "allowed": {
+      "R": [
+        12,
+        18,
+        27,
+        39,
+        56,
+        82,
+        120,
+        180,
+        270,
+        390,
+        560,
+        820,
+        39000,
+        56000,
+        82000,
+        120000,
+        180000,
+        270000,
+        390000,
+        560000,
+        820000
+      ],
+      "C": [],
+      "L": []
+    },
+    "target": {
+      "kind": "divider",
+      "min_ppm": 373000,
+      "max_ppm": 377000
+    },
+    "quality": {
+      "branches": 3,
+      "nodes": 2,
+      "values": 3,
+      "junctions": 0,
+      "distance": 12
+    }
+  },
+  "detail": {
+    "summary": "Derive a 375 mV reference from the 1 V rail for an unloaded meter. Trace the voltage drops to the sense tap and keep its error within 2 mV.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 6,
+      "model": "light",
+      "why": "Choose several resistor values and solve one DC ratio at the tap."
+    },
+    "preview": "thumbs/slot-e079.svg",
+    "needs": [
+      "Keep DC gain between 373000 and 377000 ppm.",
+      "Use ≥3 distinct branches, ≥2 internal nodes and ≥3 distinct type/value pairs.",
+      "Use at most 5 parts including the 1 V source. Every passive must affect the output.",
+      "Keep a wiring distance of at least 12 out of 100 from each accepted circuit."
+    ]
+  }
+}

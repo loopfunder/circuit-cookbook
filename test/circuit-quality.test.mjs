@@ -12,10 +12,11 @@ function check(text, spec, existing = references) {
 }
 
 for (const id of ['e005','e014','e025']) {
-  test(id + ' clears its tier and its electrically valid shortcut misses the floor', () => {
+  test(id + ' shortcut misses the tier floor cleared by the founding study', () => {
     const spec = loadSpec('desk/items', id);
     const {quality,...electrical} = spec;
-    const good = check(read('test/fixtures/circuits/'+id+'.json'),spec);
+    const study = {e005:'e001',e014:'e002',e025:'e003'}[id];
+    const good = check(read('docs/seeds/'+study+'.json'),loadSpec('desk/items',study));
     assert.ok(good.ok,good.errors.join(' '));
     assert.ok(good.stats.quality.branches >= quality.branches);
     const shortcut = read('test/fixtures/lazy/'+id+'.json');
@@ -35,7 +36,7 @@ test('a typed branch counts once in parallel and only three distinct neighbors m
   assert.deepEqual(circuitMeasures(data),{branches:3,nodes:2,values:4,junctions:0});
 });
 test('the distance survives rewiring labels, uniform impedance scaling and a large one-value retune', () => {
-  const data = JSON.parse(read('test/fixtures/circuits/e025.json'));
+  const data = JSON.parse(read('docs/seeds/e003.json'));
   const key = canonicalKey(data);
   const names = [0,1,4,2,3];
   const copy = { ...data,output:names[data.output],parts:data.parts.toReversed().map(p => p.type === 'V' ? p :
@@ -43,7 +44,7 @@ test('the distance survives rewiring labels, uniform impedance scaling and a lar
   copy.parts[0].value *= 8;
   assert.equal(circuitDistance(key,canonicalKey(copy)),0);
   assert.equal(circuitDistance(canonicalKey(copy),key),0);
-  const current = loadSpec('desk/items','e025');
+  const current = loadSpec('desk/items','e003');
   const close = check(JSON.stringify(data),current,[{name:'e033.json',key:canonicalKey(copy)}]);
   assert.match(close.errors[0],/distance 0.00.*e033.*at least 12/);
 });
@@ -61,9 +62,9 @@ test('parallel retuning can cross several ranks after a common scale change', ()
   assert.equal(circuitDistance(after,before),0);
 });
 test('a peer can require more distance than the new slot', () => {
-  const text = read('test/fixtures/circuits/e025.json');
-  const spec = loadSpec('desk/items','e025');
-  const peer = canonicalKey(JSON.parse(read('docs/seeds/e003.json')));
+  const text = read('docs/seeds/e003.json');
+  const spec = loadSpec('desk/items','e003');
+  const peer = canonicalKey(JSON.parse(read('docs/seeds/e002.json')));
   assert.ok(check(text,spec,[{name:'study',key:peer}]).ok);
   assert.match(check(text,spec,[{name:'study',key:peer,distance:100}]).errors[0],/at least 100/);
 });

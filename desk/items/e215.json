@@ -1,0 +1,107 @@
+{
+  "item_id": "e215",
+  "title": "RC transient pickup at 3400000 rad/s",
+  "brief": "Build the showcase recipe at circuits/e215.json. Use RC sections to couple a transient into a resistively referenced input. Measure the pass signal at 3400000 rad/s and the residual at 85000 rad/s. Trace how loading at a three-way junction changes the final reading.\n\nPass at least 950000 ppm at 3400000 rad/s. Stop at most 40000 ppm at 85000 rad/s. Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs. Connect at least one internal junction to three different neighboring nodes. Use at most 8 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Reference corner: 1000000–1100694 rad/s at 0.707107 V/V. See docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs circuits/e215.json and title the pull request e215. Your name appears beside the published circuit diagram.",
+  "acceptance": "One showcase recipe at circuits/e215.json, within 4096 bytes. Pass at least 950000 ppm at 3400000 rad/s. Stop at most 40000 ppm at 85000 rad/s. Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs. Connect at least one internal junction to three different neighboring nodes. Use at most 8 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Reference corner: 1000000–1100694 rad/s at 0.707107 V/V. Use only allowed values and give every node a resistive reference.",
+  "points": 6,
+  "slot_path": "circuits/e215.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_parts": 8,
+    "allowed": {
+      "R": [
+        12,
+        18,
+        27,
+        39,
+        56,
+        82,
+        120,
+        180,
+        270,
+        390,
+        560,
+        820,
+        1200,
+        1800,
+        2700,
+        3900,
+        5600,
+        8200,
+        12000,
+        18000,
+        27000,
+        39000,
+        56000,
+        82000,
+        120000,
+        180000,
+        270000,
+        390000,
+        560000,
+        820000
+      ],
+      "C": [
+        12,
+        18,
+        27,
+        39,
+        56,
+        82,
+        120,
+        180,
+        270,
+        390,
+        560,
+        820,
+        1200,
+        1800,
+        2700,
+        3900,
+        5600,
+        8200,
+        12000,
+        18000,
+        27000,
+        39000,
+        56000,
+        82000
+      ],
+      "L": []
+    },
+    "target": {
+      "kind": "high-pass",
+      "pass_omega": 3400000,
+      "pass_min_ppm": 950000,
+      "stop_omega": 85000,
+      "stop_max_ppm": 40000,
+      "corner_low": 1000000
+    },
+    "quality": {
+      "branches": 6,
+      "nodes": 3,
+      "values": 5,
+      "junctions": 1,
+      "distance": 12
+    }
+  },
+  "detail": {
+    "summary": "Use RC sections to couple a transient into a resistively referenced input. Measure the pass signal at 3400000 rad/s and the residual at 85000 rad/s. Trace how loading at a three-way junction changes the final reading.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "Design a branching network and iterate the interacting stages until both gain limits hold."
+    },
+    "preview": "thumbs/slot-e215.svg",
+    "needs": [
+      "Pass at least 950000 ppm at 3400000 rad/s. Stop at most 40000 ppm at 85000 rad/s.",
+      "Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs.",
+      "Connect at least one internal junction to three different neighboring nodes.",
+      "Use at most 8 parts including the 1 V source. Every passive must affect the output.",
+      "Keep a wiring distance of at least 12 out of 100 from each accepted circuit.",
+      "Reference corner: 1000000–1100694 rad/s at 0.707107 V/V."
+    ]
+  }
+}

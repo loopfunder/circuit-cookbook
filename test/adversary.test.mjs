@@ -167,10 +167,13 @@ test('960 generated circuits agree with a symbolic spanning-forest reference', (
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
     return list[Math.floor((state / 2 ** 32) * list.length)];
   }
+  // Every sampled resistor belongs to the bench kit outside the commissions.
+  const kit = {...allowed, R:[10,68,680,68000,680000]};
   const counts = [[0, 0], [0, 0], [0, 0]];
   for (let i = 0; i < 960; i++) {
-    const kind = i % 3, spec = kind === 0 ? dcSpec : filterSpec(kind === 2);
-    const part = (type, a, b) => edge(type, a, b, pick(allowed[type]));
+    const kind = i % 3, spec = kind === 0 ? {...dcSpec} : filterSpec(kind === 2);
+    spec.allowed = kind === 0 ? {...kit, C:[], L:[]} : kit;
+    const part = (type, a, b) => edge(type, a, b, pick(kit[type]));
     const nodes = pick([3, 4, 5, 6, 7]);
     const output = pick(Array.from({ length: nodes - 2 }, (_, n) => n + 2));
     const order = [1, ...Array.from({ length: nodes - 2 }, (_, n) => n + 2), 0];
@@ -492,16 +495,15 @@ test('the fetch checks the event revision and its base before using the change l
 });
 
 test('a low-pass item verifies its two points even for a response that rises again', (t) => {
-  const data = {
-    ...recipe([edge('R', 1, 2, 1000), edge('C', 2, 3, 39), edge('L', 3, 0, 10000), edge('R', 3, 0, 47000)]),
-    id: 'e014',
-  };
-  const spec = loadSpec('desk/items', data.id);
+  const data = recipe([edge('R', 1, 2, 680), edge('C', 2, 3, 68),
+    edge('L', 3, 0, 15000), edge('R', 3, 0, 33000)]);
+  const spec = {max_parts:5, allowed:{R:[680,33000], C:[68], L:[15000]},
+    target:{kind:'low-pass',pass_omega:1000,pass_min_ppm:990000,stop_omega:32000,stop_max_ppm:40000}};
   const expected = oracle(data, spec.target);
-  assert.deepEqual(expected, [{ omega: 2000, ppm: '996962' }, { omega: 50000, ppm: '13857' }]);
+  assert.deepEqual(expected, [{ omega: 1000, ppm: '998930' }, { omega: 32000, ppm: '31288' }]);
   assert.deepEqual(run(data, spec, { existing: seedBase(t) }).stats?.measurements, expected);
-  const upper = oracle(data, { ...spec.target, kind: 'high-pass', pass_omega: 1000000000 });
-  assert.equal(upper[0].ppm, '979166');
+  const upper = oracle(data, { ...spec.target, kind: 'high-pass', pass_omega: 1000000000, pass_min_ppm:970000 });
+  assert.equal(upper[0].ppm, '979809');
 });
 
 test('impedance-scaled seed has the same transfer and falls below the current floor', (t) => {

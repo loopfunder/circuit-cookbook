@@ -1,0 +1,113 @@
+{
+  "item_id": "e184",
+  "title": "RL ripple filter at 18578 rad/s",
+  "brief": "Build the showcase recipe at circuits/e184.json. Use RL sections to limit fast current changes in a resistive termination. Measure the pass signal at 18578 rad/s and the residual at 743135 rad/s. Trace how loading at a three-way junction changes the final reading.\n\nPass at least 950000 ppm at 18578 rad/s. Stop at most 40000 ppm at 743135 rad/s. Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs. Connect at least one internal junction to three different neighboring nodes. Use at most 8 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Reference corner: 61897–68129 rad/s at 0.707107 V/V. See docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs circuits/e184.json and title the pull request e184. Your name appears beside the published circuit diagram.",
+  "acceptance": "One showcase recipe at circuits/e184.json, within 4096 bytes. Pass at least 950000 ppm at 18578 rad/s. Stop at most 40000 ppm at 743135 rad/s. Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs. Connect at least one internal junction to three different neighboring nodes. Use at most 8 parts including the 1 V source. Every passive must affect the output. Keep a wiring distance of at least 12 out of 100 from each accepted circuit. Reference corner: 61897–68129 rad/s at 0.707107 V/V. Use only allowed values and give every node a resistive reference.",
+  "points": 6,
+  "slot_path": "circuits/e184.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_parts": 8,
+    "allowed": {
+      "R": [
+        12,
+        18,
+        27,
+        39,
+        56,
+        82,
+        120,
+        180,
+        270,
+        390,
+        560,
+        820,
+        1200,
+        1800,
+        2700,
+        3900,
+        5600,
+        8200,
+        12000,
+        18000,
+        27000,
+        39000,
+        56000,
+        82000,
+        120000,
+        180000,
+        270000,
+        390000,
+        560000,
+        820000
+      ],
+      "C": [],
+      "L": [
+        12,
+        18,
+        27,
+        39,
+        56,
+        82,
+        120,
+        180,
+        270,
+        390,
+        560,
+        820,
+        1200,
+        1800,
+        2700,
+        3900,
+        5600,
+        8200,
+        12000,
+        18000,
+        27000,
+        39000,
+        56000,
+        82000,
+        120000,
+        180000,
+        270000,
+        390000,
+        560000,
+        820000
+      ]
+    },
+    "target": {
+      "kind": "low-pass",
+      "pass_omega": 18578,
+      "pass_min_ppm": 950000,
+      "stop_omega": 743135,
+      "stop_max_ppm": 40000,
+      "corner_low": 61897
+    },
+    "quality": {
+      "branches": 6,
+      "nodes": 3,
+      "values": 5,
+      "junctions": 1,
+      "distance": 12
+    }
+  },
+  "detail": {
+    "summary": "Use RL sections to limit fast current changes in a resistive termination. Measure the pass signal at 18578 rad/s and the residual at 743135 rad/s. Trace how loading at a three-way junction changes the final reading.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 30,
+      "model": "heavy",
+      "why": "Design a branching network and iterate the interacting stages until both gain limits hold."
+    },
+    "preview": "thumbs/slot-e184.svg",
+    "needs": [
+      "Pass at least 950000 ppm at 18578 rad/s. Stop at most 40000 ppm at 743135 rad/s.",
+      "Use ≥6 distinct branches, ≥3 internal nodes and ≥5 distinct type/value pairs.",
+      "Connect at least one internal junction to three different neighboring nodes.",
+      "Use at most 8 parts including the 1 V source. Every passive must affect the output.",
+      "Keep a wiring distance of at least 12 out of 100 from each accepted circuit.",
+      "Reference corner: 61897–68129 rad/s at 0.707107 V/V."
+    ]
+  }
+}

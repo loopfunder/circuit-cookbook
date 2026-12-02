@@ -1,0 +1,3 @@
+/witnesses export-ignore
+/witnesses/** export-ignore
+/SLOT_REPORT.md export-ignore

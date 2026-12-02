@@ -26,7 +26,7 @@ function row(...values) {
   return tr;
 }
 
-const authorLabel = (author) => author === 'unknown' ? 'Author unknown' : `By ${author.startsWith('~') ? author : `@${author}`}`;
+const authorLabel = author => !handle(author) ? 'Author unrecorded' : /^[~@]/.test(author) ? 'By ' + author : 'Git author · ' + author;
 const keyFor = circuit => circuit.key ?? circuit.id;
 const edition = circuit => circuit.admission === 'study' ? `${circuit.tier} study`
   : circuit.admission === 'archive' ? 'Founding collection' : circuit.admission;
@@ -80,6 +80,7 @@ function showRecipe(circuit) {
   };
   byId('curve-note').textContent = target.kind === 'divider'
     ? 'A resistive divider has the same gain at every frequency in this ideal model.'
+    : stats.corner ? 'The checker verifies the two marked probes and the reference corner. The curve shows sampled gains.'
     : 'Only the two marked frequencies are verified. The curve shows sampled gains between and beyond them.';
   const names = partNames(parts);
   byId('part-rows').replaceChildren(...parts.map((part, i) => row(
@@ -90,6 +91,7 @@ function showRecipe(circuit) {
     ? [row('DC gain', measured[0], `${number.format(target.min_ppm)}–${gainLabel(target.max_ppm)}`)]
     : [row(`Pass · ${frequencyLabel(target.pass_omega)}`, measured[0], `≥ ${gainLabel(target.pass_min_ppm)}`),
       row(`Stop · ${frequencyLabel(target.stop_omega)}`, measured[1], `≤ ${gainLabel(target.stop_max_ppm)}`)];
+  if (stats.corner) checks.push(row('Reference corner', frequencyLabel(stats.corner.low) + ' to ' + frequencyLabel(stats.corner.high), '0.707107 V/V threshold'));
   byId('check-rows').replaceChildren(...checks);
   byId('recipe').hidden = false;
 }
@@ -123,7 +125,7 @@ function recipeCard(circuit, credit) {
   card.append(top, title, trace, node('span', stats, 'card-stats'), node('span', maker(circuit), 'card-author'));
   if (circuit.admission !== 'study') {
     card.dataset.spot = circuit.id;
-    card.querySelector('.card-author').textContent = placed(credit || circuit.author);
+    card.querySelector('.card-author').textContent = placed(credit || circuit.author, Boolean(credit));
   }
   return card;
 }
@@ -221,9 +223,13 @@ function mountDrawer() {
     if (next && next.admission !== 'study') bench.dataset.benchSpot = next.id;
     else delete bench.dataset.benchSpot;
     if (!next) { bench.hidden = true; active = selectedData = undefined; return; }
-    const version = JSON.stringify(next);
+    const byline = drawer.credit(next.id);
+    const version = JSON.stringify([next,byline]);
     if (selectedData !== version) {
-      showRecipe(next); active = keyFor(next); selectedData = version;
+      showRecipe(next);
+      if (byline && next.admission !== 'study') byId('recipe-author').textContent = 'By ' + handle(byline,true);
+      active = keyFor(next);
+      selectedData = version;
     }
     for (const a of document.querySelectorAll('.card')) {
       if (a.hash === '#' + active) a.setAttribute('aria-current','true');
@@ -240,9 +246,9 @@ function mountDrawer() {
   });
   window.addEventListener('hashchange', () => { select(focusBench); focusBench = false; });
   function recipeList(id, rows) {
-    reconcile(byId(id), rows, keyFor, c => JSON.stringify([c, drawer.accepted.get(c.id)?.handle]), c => {
+    reconcile(byId(id), rows, keyFor, c => JSON.stringify([c, drawer.credit(c.id)]), c => {
       const li = node('li');
-      li.append(recipeCard(c,drawer.accepted.get(c.id)?.handle));
+      li.append(recipeCard(c,drawer.credit(c.id)));
       return li;
     });
   }
@@ -254,7 +260,7 @@ function mountDrawer() {
     }
     const arrivals = pieces.map(c => {
       const event = drawer.accepted.get(c.id);
-      return {id:c.id, text:c.title + ' · ' + placed(event?.handle || c.author), at:event?.at ?? drawer.observed.get(c.id)};
+      return {id:c.id, text:c.title + ' · ' + placed(drawer.credit(c.id) || c.author, Boolean(drawer.credit(c.id))), at:event?.at ?? drawer.observed.get(c.id)};
     }).sort((a,b) => (Date.parse(b.at)||0) - (Date.parse(a.at)||0));
     lines.push(...arrivals.slice(0,5));
     const updates = lines.filter(line => announcements.get(line.id) !== line.text).map(line => line.text);
@@ -294,7 +300,7 @@ function mountDrawer() {
     recipeList('study-cards',studies);
     reconcile(byId('former-cards'), outlines, r => r.item_id, r => JSON.stringify(r), r => {
       const li = node('li', undefined, 'slot');
-      li.append(node('span',r.item_id.toUpperCase(),'kicker'), node('h3',r.title || r.item_id), node('p','Historical outline · ' + placed(r.handle)));
+      li.append(node('span',r.item_id.toUpperCase(),'kicker'), node('h3',r.title || r.item_id), node('p','Historical outline · ' + placed(r.handle, !r.fromGit)));
       return li;
     });
     if (!replaying) {

@@ -85,7 +85,7 @@ test('offline desk clears leases, backs off and still polls the project index', 
   published = index([circuit]);
   await refresh(d,signal,()=>{},get,15000);
   assert.deepEqual(d.pieces(),[circuit]);
-  assert.equal(calls.filter(url => url.startsWith('https:')).length,1);
+  assert.equal(calls.filter(url => url.startsWith('https:')).length,2);
   assert.match(calls.find(url => url.startsWith('https:')),/since=opaque%2Fnext/);
   await refresh(d,signal,()=>{},get,30000);
   assert.equal(d.retryAt,90000);

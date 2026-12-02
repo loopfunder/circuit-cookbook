@@ -1,12 +1,26 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { IDS, checkCircuit, loadSpec } from '../circuit.mjs';
 import { makeItems } from '../make-items.mjs';
+import { scheduledItems } from '../../make-items.mjs';
+import { slotPlate, circuitPlate } from '../../make-thumbs.mjs';
 
 test('all 33 item contracts and previews reproduce from the generator', () => {
   const items = makeItems();
-  assert.deepEqual(readdirSync('desk/items').sort(), IDS.map(id => id + '.json'));
+  const inventory = readdirSync('desk/items').sort();
+  const originals = IDS.map(id => id + '.json');
+  assert.deepEqual(inventory.filter(name => originals.includes(name)), originals);
+  const expansion = new Map(scheduledItems().map(item => [item.item_id + '.json', item]));
+  for (const name of inventory.filter(name => !originals.includes(name))) {
+    const expected = expansion.get(name);
+    assert.ok(expected, name);
+    assert.deepEqual(JSON.parse(readFileSync('desk/items/' + name)), expected);
+    assert.deepEqual(loadSpec('desk/items', expected.item_id), expected.spec);
+    const accepted = 'circuits/' + name;
+    const plate = existsSync(accepted) ? circuitPlate(JSON.parse(readFileSync(accepted))) : slotPlate(expected);
+    assert.equal(readFileSync(expected.detail.preview, 'utf8'), plate);
+  }
   assert.deepEqual(items.map(item => item.item_id), IDS);
   assert.equal(new Set(items.map(item => item.title)).size, items.length);
   assert.equal(new Set(items.map(item => item.detail.summary)).size, items.length);

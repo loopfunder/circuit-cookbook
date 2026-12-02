@@ -104,12 +104,18 @@ Use Node 22 or newer. The full test suite includes temporary Git integration
 fixtures. To exercise the checker and gate policy without invoking Git, set
 `DESK_SKIP_NATIVE_GIT=1`.
 
+To reproduce additional commissions and their target drawings in a separate output directory, run the following command from the original catalog. Increasing the count extends the same prefix.
+
+```sh
+node tools/make-items.mjs --count 178 --out ../cookbook-preview
+```
+
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
 | `circuits/` | One JSON file per merged circuit. `index.json` is generated. |
-| `desk/items/` | Three seed contracts and 30 slots in three tiers. |
+| `desk/items/` | Original commissions and any installed additions in three tiers. |
 | `docs/seeds/` | Three worked designs checked against the current tiers. |
 | `thumbs/` | Generated circuit plates and open-slot response sketches. |
 | `tools/desk-check/` | The gate, checker, exact solver and work item generator. |

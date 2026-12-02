@@ -71,6 +71,10 @@ def run(browser, width):
             assert query["project"] == ["circuit-cookbook"]
             action = query["action"][0]
             calls.append(action)
+            if action == "board":
+                return route.fulfill(json={"project":{"slug":"circuit-cookbook","state":"open"},
+                    "items":[dict(item_id=s["id"],title=s["title"],detail=s["detail"],state="open",
+                    slot_path="circuits/"+s["id"]+".json", live_agents=0) for s in briefs.values()]})
             if action == "timeline":
                 return route.fulfill(json=history)
             if action == "activity":
@@ -205,6 +209,7 @@ def run(browser, width):
         checkpoint("replay, history and return to live")
         page.goto(SITE+"test/phone-layout.html")
         expect(page.locator("#status")).to_have_text("PASS", timeout=45000)
+        offline = False
         seed_only = missing_module = True
         page.emulate_media(reduced_motion="no-preference")
         page.goto(SITE)

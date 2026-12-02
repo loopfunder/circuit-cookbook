@@ -1,0 +1,37 @@
+{
+  "id": "e004",
+  "title": "Cascaded low-range meter divider",
+  "purpose": "Two-stage four-resistor ladder producing a buffered 91 mV low-range meter reference from a 1 V source.",
+  "output": 3,
+  "parts": [
+    {
+      "type": "V",
+      "a": 1,
+      "b": 0
+    },
+    {
+      "type": "R",
+      "a": 1,
+      "b": 2,
+      "value": 6800
+    },
+    {
+      "type": "R",
+      "a": 2,
+      "b": 0,
+      "value": 10000
+    },
+    {
+      "type": "R",
+      "a": 2,
+      "b": 3,
+      "value": 1500
+    },
+    {
+      "type": "R",
+      "a": 3,
+      "b": 0,
+      "value": 1000
+    }
+  ]
+}

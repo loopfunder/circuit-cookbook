@@ -1,0 +1,55 @@
+{
+  "id": "e024",
+  "title": "Three-stage damped ramp low-pass",
+  "purpose": "Two RC sections driving a damped LC output stage to preserve fast ramps while heavily suppressing upper-band ripple.",
+  "output": 4,
+  "parts": [
+    {
+      "type": "V",
+      "a": 1,
+      "b": 0
+    },
+    {
+      "type": "R",
+      "a": 1,
+      "b": 2,
+      "value": 100
+    },
+    {
+      "type": "C",
+      "a": 2,
+      "b": 0,
+      "value": 220
+    },
+    {
+      "type": "R",
+      "a": 2,
+      "b": 3,
+      "value": 220
+    },
+    {
+      "type": "C",
+      "a": 3,
+      "b": 0,
+      "value": 47
+    },
+    {
+      "type": "L",
+      "a": 3,
+      "b": 4,
+      "value": 100000
+    },
+    {
+      "type": "C",
+      "a": 4,
+      "b": 0,
+      "value": 470
+    },
+    {
+      "type": "R",
+      "a": 4,
+      "b": 0,
+      "value": 4700
+    }
+  ]
+}

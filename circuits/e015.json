@@ -1,0 +1,43 @@
+{
+  "id": "e015",
+  "title": "Dual-stage pickup coupling network",
+  "purpose": "Two-stage capacitive coupling with an output shunt inductor that passes fast pickup transients while blocking slow baseline drift.",
+  "output": 3,
+  "parts": [
+    {
+      "type": "V",
+      "a": 1,
+      "b": 0
+    },
+    {
+      "type": "C",
+      "a": 1,
+      "b": 2,
+      "value": 56
+    },
+    {
+      "type": "R",
+      "a": 2,
+      "b": 0,
+      "value": 470
+    },
+    {
+      "type": "C",
+      "a": 2,
+      "b": 3,
+      "value": 470
+    },
+    {
+      "type": "R",
+      "a": 3,
+      "b": 0,
+      "value": 4700
+    },
+    {
+      "type": "L",
+      "a": 3,
+      "b": 0,
+      "value": 4700
+    }
+  ]
+}

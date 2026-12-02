@@ -142,7 +142,7 @@ function slotCard(slot, status) {
   const list = node('ul');
   for (const need of detail.needs) list.append(node('li',need));
   requirements.append(node('summary','Requirements and effort'), list, node('p',detail.effort.why));
-  card.append(header, node('p',detail.summary), node('strong',detail.effort.minutes + ' min · ' + detail.effort.model + ' model','slot-effort'), requirements);
+  card.append(header, node('p',detail.summary), node('strong',detail.effort.minutes + ' min · ' + detail.effort.model + ' effort','slot-effort'), requirements);
   if (status) {
     card.tabIndex = 0;
     card.title = marker(status);

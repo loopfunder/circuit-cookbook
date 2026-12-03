@@ -5,6 +5,8 @@ export const claimUrl = id => 'https://loopfunder.com/help-build/' + project + '
 export const validId = id => typeof id === 'string' && /^e[0-9]{3}$/.test(id);
 export const handle = (value, verified = false) => typeof value === 'string' && /^[~@]?[a-z0-9][a-z0-9-]{0,38}$/i.test(value) && value !== 'unknown'
   ? (verified && !/^[~@]/.test(value) ? '@' + value : value) : '';
+// Desk guests keep their tilde. GitHub accounts may be shown with an @.
+const account = value => handle(value).replace(/^@/, '').toLowerCase();
 export function placed(author, verified = false) {
   const name = handle(author, verified);
   if (!name) return 'Placed · builder unrecorded';
@@ -60,12 +62,13 @@ export class Drawer {
       if (e.kind === 'accepted') this.accepted.set(e.item_id, e);
       if (e.kind === 'removed') {
         const old = this.index?.circuits.find(c => c.id === e.item_id);
-        this.removed.set(e.item_id, { old, event:e });
+        this.removed.set(e.item_id, { old, event:e, dated:Number.isSafeInteger(old?.installedAt) });
         this.observed.delete(e.item_id);
         this.accepted.delete(e.item_id);
       }
     }
     this.cursor = page.cursor;
+    this.rememberMerged();
   }
 
   publish(index, now) {
@@ -75,6 +78,7 @@ export class Drawer {
     for (const c of index.circuits) {
       if (this.index && !previous.has(c.id)) this.observed.set(c.id, new Date(now).toISOString());
       const withdrawal = this.removed.get(c.id);
+      if (withdrawal && Number.isSafeInteger(c.installedAt)) withdrawal.dated = true;
       if (withdrawal && !withdrawal.old && !this.accepted.has(c.id)) withdrawal.old = c;
     }
     for (const [id] of previous) {
@@ -84,12 +88,12 @@ export class Drawer {
         if (!this.removed.has(id)) this.accepted.delete(id);
       }
     }
-    // Once Pages shows the vacancy, a later publication is a new installation.
-    for (const id of this.removed.keys()) {
-      if (!index.seedPreview && !index.circuits.some(c => c.id === id)) this.removed.delete(id);
+    for (const [id, withdrawal] of this.removed) {
+      if (!index.seedPreview && !index.circuits.some(c => c.id === id)) withdrawal.vacant = true;
     }
     for (const slot of index.slots ?? []) this.briefs.set(slot.id, slot);
     this.index = index;
+    this.rememberMerged();
   }
 
   pieces() {
@@ -97,8 +101,16 @@ export class Drawer {
       const withdrawal = this.removed.get(c.id);
       if (!withdrawal) return true;
       const arrival = this.accepted.get(c.id);
-      if (!arrival) return false;
-      if (this.observed.has(c.id)) return true;
+      // Git records the adding commit separately for each installation, even for
+      // identical wiring from a returning maker. Older Pages responses can arrive
+      // after both a vacancy and the latest acceptance.
+      const removedAt = Date.parse(withdrawal.event.at);
+      if (Number.isSafeInteger(c.installedAt) && Number.isFinite(removedAt)) {
+        return c.installedAt * 1000 > removedAt && Boolean(arrival || withdrawal.vacant || withdrawal.confirmedAt === c.installedAt);
+      }
+      // Older cached indexes have no adding timestamp.
+      // A vacancy followed by an undated cache response cannot prove a new installation.
+      if (withdrawal.dated || !arrival) return false;
       if (withdrawal.old && JSON.stringify(withdrawal.old) !== JSON.stringify(c)) return true;
       return handle(c.author) && handle(c.author) === handle(arrival.handle) && handle(c.author) !== handle(withdrawal.event.handle);
     });
@@ -107,10 +119,31 @@ export class Drawer {
     if (validBoard(reply, project)) this.boardRead = reply;
     this.board = reply?.project?.slug === project && reply.project.state === 'open' && Array.isArray(reply.items)
       ? new Map(reply.items.filter(row => validId(row?.item_id)).map(row => [row.item_id,row])) : null;
+    this.rememberMerged();
+  }
+
+  rememberMerged() {
+    // The activity cursor may have advanced past an acceptance while Pages
+    // and the current board independently identify its installation.
+    if (!this.board || !this.removed.size) return;
+    for (const c of this.index?.circuits ?? []) {
+      const withdrawal = this.removed.get(c.id);
+      const row = this.board.get(c.id);
+      if (!withdrawal || row?.state !== 'merged' || !account(c.author) || account(row.by) !== account(c.author)) continue;
+      const removedAt = Date.parse(withdrawal.event.at);
+      if (!Number.isSafeInteger(c.installedAt) || !(c.installedAt * 1000 > removedAt)) continue;
+      if (row.merged_at != null && !(Date.parse(row.merged_at) > removedAt)) continue;
+      withdrawal.confirmedAt = c.installedAt;
+    }
   }
 
   credit(id) {
-    return this.board?.get(id)?.by || this.accepted.get(id)?.handle;
+    const published = this.index?.circuits.find(c => c.id === id);
+    const arrival = this.accepted.get(id);
+    const board = this.board?.get(id);
+    const publishedAccount = account(published?.author);
+    if (!publishedAccount) return board?.by || arrival?.handle;
+    return [board?.by, arrival?.handle].find(value => account(value) === publishedAccount);
   }
 
   status(id) {

@@ -113,11 +113,12 @@ test('fake presence joins, publishes drawer coordinates, rejects stale callbacks
   assert.equal(visitors({enabled:true,visitors:Array(150).fill({x:0,y:0})}).peers.length,50);
 });
 
-test('a published vacancy followed by a new publication restores the slot offline', () => {
+test('a published vacancy followed by a newer Git installation restores the slot offline', () => {
   const d = new Drawer();
   d.publish(index([circuit]),0);
   d.activity(page([], [event('removed',2)]));
   d.publish(index([]),1);
-  d.publish(index([circuit]),2);
-  assert.deepEqual(d.pieces(),[circuit]);
+  const next = {...circuit, installedAt:Math.floor(Date.parse(since) / 1000) + 1};
+  d.publish(index([next]),2);
+  assert.deepEqual(d.pieces(),[next]);
 });

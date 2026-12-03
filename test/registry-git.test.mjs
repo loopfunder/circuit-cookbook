@@ -74,6 +74,7 @@ test('real git: a circuit removed by the desk and added again is credited to the
     writeFileSync(join(repo, 'circuits', 'e004.json'), '{"id":"e004","v":1}');
     commit(ALICE, 'Alice', '2026-02-01T00:00:00Z', 'e004 (#1)');
     assert.equal(authorFrom(addedBy('e004.json', repo)), 'alice');
+    assert.equal(addedBy('e004.json', repo).installedAt, Number(execFileSync('git', ['show','-s','--format=%ct','HEAD'], {cwd:repo})));
 
     rmSync(join(repo, 'circuits', 'e004.json'));
     commit(DESK, 'loopfunder-desk[bot]', '2026-03-01T00:00:00Z', 'Remove e004 (#2)');

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { execFileSync } from 'node:child_process';
 import { credit, addedCredit } from './history.mjs';
 import { loadProject } from '../desk-check/lib/common.mjs';
 // Produce the static index from merged circuit files and the adding commits.
@@ -62,6 +63,7 @@ export function buildCircuitsIndex(entries, { seedPreview = false, occupiedIds, 
       circuits.push({
         ...measurements(e.text,id,admittedSpec),
         author: authorFrom(e) ?? (SEEDS.includes(id) ? SEED_AUTHOR : 'unknown'),
+        ...(e.installedAt ? { installedAt:e.installedAt } : {}),
         admission: archived ? 'archive' : itemFor(id).detail.tier,
         preview: `thumbs/${id}.svg`
       });
@@ -90,7 +92,19 @@ export function buildCircuitsIndex(entries, { seedPreview = false, occupiedIds, 
 }
 
 export function addedBy(file, cwd = ROOT) {
-  return addedCredit("circuits/" + file, cwd);
+  const path = 'circuits/' + file;
+  const record = addedCredit(path, cwd);
+  if (!record.email) return record;
+  // The kit owns credit parsing. Only this catalogue needs installation time.
+  try {
+    const seconds = execFileSync('git', ['--literal-pathspecs', 'log', '-1', '--topo-order',
+      '--diff-filter=A', '--format=%ct', '--', path], {
+      cwd, encoding:'utf8', stdio:['ignore','pipe','ignore'], timeout:10000,
+    }).trim();
+    const installedAt = Number(seconds);
+    if (Number.isSafeInteger(installedAt) && installedAt > 0) return {...record,installedAt};
+  } catch {}
+  return record;
 }
 
 export function main() {
